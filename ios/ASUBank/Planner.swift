@@ -266,16 +266,17 @@ struct HomeCalendarCard: View {
     @EnvironmentObject private var pages: SitePages
     private let path = "/schedules/calendar27"
 
-    /// Worked out again for every day: the next important date and the next week that starts.
-    private func next(_ now: Date) -> (event: (name: String, date: Date)?, week: (name: String, date: Date)?) {
+    /// Worked out again for every day. `first` is the nearest entry, the same one the calendar page shows at the top
+    /// (often a teaching week); `later` is the next named event after it (exams, deadlines, holidays).
+    private func next(_ now: Date) -> (first: (name: String, date: Date)?, later: (name: String, date: Date)?) {
         let today = Calendar.current.startOfDay(for: now)
         let all = (pages.page(path)?.cal ?? [])
             .compactMap { e in AB.date(e.d).map { (name: e.n, date: $0, week: e.n.hasPrefix("الأسبوع")) } }
             .filter { $0.date >= today }
             .sorted { $0.date < $1.date }
-        let event = all.first { !$0.week }.map { (name: $0.name, date: $0.date) }
-        let week = all.first { $0.week }.map { (name: $0.name, date: $0.date) }
-        return (event, week)
+        guard let f = all.first else { return (nil, nil) }
+        let later = f.week ? all.first { !$0.week && $0.date > f.date }.map { (name: $0.name, date: $0.date) } : nil
+        return ((name: f.name, date: f.date), later)
     }
 
     var body: some View {
@@ -291,14 +292,15 @@ struct HomeCalendarCard: View {
                     .frame(width: 44, height: 44).background(Color.abFill.abGradient, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("University calendar").font(.caption).foregroundStyle(.secondary)
-                    Text(n.event?.name ?? L("See this year's important dates")).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                    Text(n.first?.name ?? L("See this year's important dates")).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
                         .lineLimit(2).multilineTextAlignment(.leading)
-                    if let w = n.week, n.event.map({ w.date < $0.date }) ?? true {
-                        Text("\(w.name) · \(PlannerStore.dueText(w.date, from: now))").font(.caption).foregroundStyle(.secondary)
+                    if let l = n.later {
+                        Text("\(l.name) · \(PlannerStore.dueText(l.date, from: now))").font(.caption).foregroundStyle(.secondary)
+                            .lineLimit(2).multilineTextAlignment(.leading)
                     }
                 }
                 Spacer(minLength: 4)
-                if let e = n.event {
+                if let e = n.first {
                     Text(PlannerStore.dueText(e.date, from: now)).font(.caption.weight(.bold)).foregroundStyle(Color.abAccent)
                         .padding(.horizontal, 9).padding(.vertical, 4).background(Color.abAccentSoft, in: Capsule())
                 }

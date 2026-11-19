@@ -264,8 +264,12 @@ fun HomeCalendarCard() {
         pages[path]?.cal.orEmpty().mapNotNull { e -> runCatching { LocalDate.parse(e.d.take(10)) }.getOrNull()?.let { e to it } }
             .filter { !it.second.isBefore(today) }.sortedBy { it.second }
     }
-    val next = upcoming.firstOrNull { !it.first.n.startsWith("الأسبوع") }
-    val week = upcoming.firstOrNull { it.first.n.startsWith("الأسبوع") }?.takeIf { w -> next == null || w.second.isBefore(next.second) }
+    // the nearest entry, the same one the calendar page shows at the top (often a teaching week),
+    // and when that is a week, the next named event after it (exams, deadlines, holidays) underneath
+    val next = upcoming.firstOrNull()
+    val later = next?.takeIf { it.first.n.startsWith("الأسبوع") }?.let { f ->
+        upcoming.firstOrNull { !it.first.n.startsWith("الأسبوع") && it.second.isAfter(f.second) }
+    }
     Row(
         Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp).clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer).clickable { nav.openPage(path, "") }.padding(14.dp),
@@ -277,7 +281,7 @@ fun HomeCalendarCard() {
         Column(Modifier.weight(1f)) {
             Text(tr("University calendar"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(next?.first?.n ?: tr("See this year's important dates"), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 2)
-            week?.let { Text(it.first.n + " · " + Planner.dueText(it.second.toString()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            later?.let { Text(it.first.n + " · " + Planner.dueText(it.second.toString()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2) }
         }
         next?.let {
             Text(
