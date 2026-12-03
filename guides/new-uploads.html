@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>New in the library | UniHub</title>
+    <meta name="description" content="Every file added to the UniHub library, newest first, with the date it was added. Filter by year and subject.">
+    <meta name="theme-color" content="#f2f2f7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="UniHub">
+    <script>try{var d=localStorage.getItem('darkMode');if(d==='enabled'||(d===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+    <link rel="stylesheet" href="/assets/app/app.css?v=5">
+    <script src="/assets/app/app.js?v=6" defer></script>
+    <style>
+        .nu-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0 2px; }
+        .nu-tools .ab-search { flex: 1 1 260px; margin: 0; }
+        .nu-select { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 0; font: inherit; font-size: 15px;
+            background: var(--ab-surface); color: var(--ab-label); box-shadow: inset 0 0 0 .5px var(--ab-sep); max-width: 100%; }
+        .nu-group { margin: 22px 0 8px; display: flex; align-items: baseline; gap: 8px; }
+        .nu-group h2 { margin: 0; font-size: 22px; font-weight: 700; }
+        .nu-group .n { color: var(--ab-label-2); font-size: 14px; }
+        .nu-month { margin: 14px 4px 6px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ab-label-2); }
+        .nu-when { font-weight: 600; color: var(--ab-label); }
+        .nu-when.fresh { color: var(--ab-green, #1e8e4e); }
+        .nu-year { display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 600;
+            background: var(--ab-accent-soft); color: var(--ab-accent); }
+        .nu-sub { color: var(--ab-label-2); }
+        .nu-summary { color: var(--ab-label-2); font-size: 14px; margin: 8px 2px 0; }
+        .nu-more { display: block; margin: 18px auto 8px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; cursor: pointer;
+            background: var(--ab-accent); color: #fff; font: inherit; font-weight: 600; }
+        html.dark .nu-more { color: #000; }
+        .nu-empty { text-align: center; padding: 40px 10px; color: var(--ab-label-2); }
+    </style>
+</head>
+<body class="ab" data-ab-recent="New in the library">
+    <a class="ab-skip" href="#main">Skip to content</a>
+    <header class="ab-nav">
+        <div class="ab-wrap ab-nav-row">
+            <div class="ab-nav-l"><a class="ab-brand" href="/"><img src="/assets/img/ASU_Jordan_logo-removebg-preview.png" alt="" width="30" height="30"><span>UniHub</span></a></div>
+            <div class="ab-nav-title" aria-hidden="true">New in the library</div>
+            <div class="ab-nav-r"></div>
+        </div>
+    </header>
+
+    <main id="main" class="ab-wrap">
+        <div class="ab-head">
+            <div class="ab-eyebrow">Library</div>
+            <h1 class="ab-large">New in the library</h1>
+            <p class="ab-sub">Every file, newest first, with the day it was added. <span class="ar" lang="ar" dir="rtl">آخر الملفات المضافة وتاريخ إضافتها</span></p>
+            <p class="ab-sub" style="margin-top:4px"><a href="/guides/latest">Classic view: Student Files Library ›</a></p>
+        </div>
+
+        <div class="nu-tools">
+            <div class="ab-search">
+                <svg class="ab-s-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="q" placeholder="Search new files" aria-label="Search new files" dir="auto" autocomplete="off">
+            </div>
+            <select class="nu-select" id="sort" aria-label="Sort">
+                <option value="new">Newest added first</option>
+                <option value="old">Oldest added first</option>
+                <option value="exam">By exam / material year</option>
+            </select>
+            <select class="nu-select" id="subject" aria-label="Subject"><option value="">All subjects</option></select>
+        </div>
+        <div class="ab-chips" id="years" role="group" aria-label="Year"></div>
+        <p class="nu-summary" id="summary">Loading the library…</p>
+
+        <div id="list"></div>
+        <button class="nu-more" id="more" hidden>Show more</button>
+    </main>
+
+    <script>
+    (function () {
+        var PAGE = 150, shown = PAGE, all = [], subjects = {};
+        var $ = function (id) { return document.getElementById(id); };
+        var params = new URLSearchParams(location.search);
+        var state = { q: params.get('q') || '', sort: params.get('sort') || 'new', year: params.get('year') || '', subject: params.get('subject') || '' };
+        var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+        function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+        function parseDay(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
+        function today() { var t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+        function ago(day) {
+            var n = Math.round((today() - day) / 86400000);
+            if (n <= 0) return 'Today';
+            if (n === 1) return 'Yesterday';
+            if (n < 7) return n + ' days ago';
+            if (n < 31) { var w = Math.floor(n / 7); return w + (w === 1 ? ' week ago' : ' weeks ago'); }
+            if (n < 365) { var mo = Math.floor(n / 30.4); return mo + (mo === 1 ? ' month ago' : ' months ago'); }
+            var y = Math.floor(n / 365); return y + (y === 1 ? ' year ago' : ' years ago');
+        }
+        function fullDate(day) { return day.getDate() + ' ' + MONTHS[day.getMonth()].slice(0, 3) + ' ' + day.getFullYear(); }
+        // year the exam or material is from, read from its title: "2025-2026", "2025-3", "2023"
+        function examYear(t) {
+            var m = /(20[0-3]\d)\s*[-/–]\s*(20[0-3]\d)/.exec(t);
+            if (m && +m[2] === +m[1] + 1) return { label: m[1] + '-' + m[2], key: +m[1] + 0.5 };
+            m = /(20[0-3]\d)\s*-\s*([123])\b/.exec(t);
+            if (m) return { label: m[1], key: +m[1] };
+            m = /\b(20[0-3]\d)\b/.exec(t);
+            return m ? { label: m[1], key: +m[1] } : null;
+        }
+        function tile(it) {
+            var u = it.u, t = it.t.toLowerCase();
+            if (/\/folders\/|embeddedfolderview/.test(u)) return ['folder', '📁'];
+            if (/youtube\.com|youtu\.be/.test(u)) return ['video', '▶'];
+            if (/\.(pptx?|key)\b/.test(t)) return ['ppt', 'P'];
+            if (/\.(docx?)\b/.test(t)) return ['doc', 'W'];
+            if (/\.(xlsx?|csv)\b/.test(t)) return ['sheet', 'X'];
+            if (/\.(jpe?g|png|heic|webp)\b/.test(t)) return ['img', '🖼'];
+            return ['pdf', '📄'];
+        }
+
+        function load() {
+            fetch('/assets/app/materials.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (m) {
+                (m.subjects || []).forEach(function (s) { subjects[s.p] = s; });
+                var seen = {};
+                all = (m.items || []).filter(function (it) {
+                    if (!it.d || !it.u || seen[it.u]) return false;
+                    if (it.p === '/banks/subjects_mobile') return false; // old archive copy
+                    if (window.AB && AB.isRemoved && AB.isRemoved(it.u)) return false;
+                    if (window.AB && AB.broken && AB.broken[it.u]) return false;
+                    seen[it.u] = 1; return true;
+                }).map(function (it, i) {
+                    var day = parseDay(it.d);
+                    return { u: it.u, t: it.t, s: it.s, p: it.p, day: day, y: day ? String(day.getFullYear()) : '', ey: examYear(it.t), i: i, low: (it.t + ' ' + it.s).toLowerCase() };
+                }).filter(function (x) { return x.day; });
+                fillSubjects(); render();
+            }).catch(function () { $('summary').textContent = 'Could not load the library. Check your connection and try again.'; });
+        }
+
+        function fillSubjects() {
+            var count = {};
+            all.forEach(function (x) { count[x.s] = (count[x.s] || 0) + 1; });
+            var sel = $('subject');
+            Object.keys(count).sort().forEach(function (s) {
+                var o = document.createElement('option'); o.value = s; o.textContent = s + ' (' + count[s] + ')'; sel.appendChild(o);
+            });
+            sel.value = state.subject; $('sort').value = state.sort; $('q').value = state.q;
+            if (state.q) $('q').parentNode.classList.add('has-text');
+        }
+
+        function base() {
+            var q = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+            return all.filter(function (x) {
+                if (state.subject && x.s !== state.subject) return false;
+                for (var i = 0; i < q.length; i++) if (x.low.indexOf(q[i]) < 0) return false;
+                return true;
+            });
+        }
+        function yearOf(x) { return state.sort === 'exam' ? (x.ey ? x.ey.label : 'No year') : x.y; }
+
+        function chips(list) {
+            var count = {}, keys = [];
+            list.forEach(function (x) { var k = yearOf(x); if (!count[k]) { count[k] = 0; keys.push(k); } count[k]++; });
+            keys.sort(function (a, b) { return a === 'No year' ? 1 : b === 'No year' ? -1 : (b > a ? 1 : -1); });
+            if (state.year && !count[state.year]) state.year = '';
+            var h = '<button class="ab-chip' + (state.year ? '' : ' on') + '" data-y="" aria-pressed="' + !state.year + '">All years <span class="n">' + list.length + '</span></button>';
+            keys.forEach(function (k) {
+                var on = state.year === k;
+                h += '<button class="ab-chip' + (on ? ' on' : '') + '" data-y="' + esc(k) + '" aria-pressed="' + on + '">' + esc(k) + ' <span class="n">' + count[k] + '</span></button>';
+            });
+            $('years').innerHTML = h;
+        }
+
+        function sorted(list) {
+            return list.slice().sort(function (a, b) {
+                if (state.sort === 'exam') {
+                    var ka = a.ey ? a.ey.key : -1, kb = b.ey ? b.ey.key : -1;
+                    if (ka !== kb) return kb - ka;
+                    return (b.day - a.day) || (a.i - b.i);
+                }
+                var d = state.sort === 'old' ? a.day - b.day : b.day - a.day;
+                return d || (state.sort === 'old' ? b.i - a.i : a.i - b.i);
+            });
+        }
+
+        function row(x) {
+            var tl = tile(x), fresh = (today() - x.day) / 86400000 < 7;
+            var sub = subjects[x.p] ? subjects[x.p].t : x.s;
+            return '<li><div class="ab-row"><a class="ab-row-main" href="' + esc(x.u) + '" target="_blank" rel="noopener">' +
+                '<span class="ab-tile ' + tl[0] + '" aria-hidden="true">' + tl[1] + '</span>' +
+                '<span class="ab-row-text"><span class="ab-row-title" dir="auto">' + esc(x.t) + '</span>' +
+                '<span class="ab-row-meta"><span class="nu-when' + (fresh ? ' fresh' : '') + '">Added ' + fullDate(x.day) + ' · ' + ago(x.day) + '</span>' +
+                '<span class="nu-sub">· ' + esc(sub) + '</span>' +
+                (x.ey ? '<span class="nu-year" title="Exam / material year">' + esc(x.ey.label) + '</span>' : '') +
+                '</span></span></a></div></li>';
+        }
+
+        function render() {
+            var list = base();
+            chips(list);
+            if (state.year) list = list.filter(function (x) { return yearOf(x) === state.year; });
+            list = sorted(list);
+            var week = all.filter(function (x) { return (today() - x.day) / 86400000 < 7; }).length;
+            $('summary').textContent = list.length.toLocaleString() + ' file' + (list.length === 1 ? '' : 's') +
+                (state.year ? ' in ' + state.year : '') + ' · ' + week + ' added in the last 7 days';
+            if (!list.length) { $('list').innerHTML = '<div class="nu-empty">No files match.</div>'; $('more').hidden = true; return; }
+            var h = '', group = null, month = null, open = false, part = list.slice(0, shown);
+            var groupCount = {};
+            list.forEach(function (x) { var g = yearOf(x); groupCount[g] = (groupCount[g] || 0) + 1; });
+            part.forEach(function (x) {
+                var g = yearOf(x);
+                var mo = state.sort === 'exam' ? null : MONTHS[x.day.getMonth()] + ' ' + x.day.getFullYear();
+                if (g !== group) {
+                    if (open) h += '</ul>';
+                    h += '<div class="nu-group"><h2>' + esc(g) + '</h2><span class="n">' + groupCount[g] + ' file' + (groupCount[g] === 1 ? '' : 's') + '</span></div>';
+                    group = g; month = null; open = false;
+                }
+                if (mo && mo !== month) {
+                    if (open) h += '</ul>';
+                    h += '<div class="nu-month">' + mo + '</div>';
+                    month = mo; open = false;
+                }
+                if (!open) { h += '<ul class="ab-list">'; open = true; }
+                h += row(x);
+            });
+            if (open) h += '</ul>';
+            $('list').innerHTML = h;
+            $('more').hidden = list.length <= shown;
+            $('more').textContent = 'Show more (' + (list.length - shown).toLocaleString() + ' left)';
+        }
+
+        function save() {
+            var p = new URLSearchParams();
+            if (state.q.trim()) p.set('q', state.q.trim());
+            if (state.sort !== 'new') p.set('sort', state.sort);
+            if (state.year) p.set('year', state.year);
+            if (state.subject) p.set('subject', state.subject);
+            history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
+        }
+        function update() { shown = PAGE; save(); render(); }
+
+        var t;
+        $('q').addEventListener('input', function () {
+            this.parentNode.classList.toggle('has-text', !!this.value);
+            clearTimeout(t); var v = this.value; t = setTimeout(function () { state.q = v; update(); }, 200);
+        });
+        $('sort').addEventListener('change', function () { state.sort = this.value; state.year = ''; update(); });
+        $('subject').addEventListener('change', function () { state.subject = this.value; update(); });
+        $('years').addEventListener('click', function (e) {
+            var b = e.target.closest('.ab-chip'); if (!b) return;
+            state.year = b.getAttribute('data-y'); update();
+        });
+        $('more').addEventListener('click', function () { shown += PAGE * 2; render(); });
+
+        // wait for app.js's removed/broken lists when it offers them
+        function start() {
+            if (window.AB && AB.removed) Promise.resolve(AB.removed()).catch(function () {}).then(load);
+            else load();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    })();
+    </script>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4DE6YQ7Q2M"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-4DE6YQ7Q2M');
+    </script>
+</body>
+</html>
