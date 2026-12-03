@@ -150,6 +150,8 @@
             justify-content: center;
         }
 
+        .v2-update-wrapper { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+        .v2-mobile-btn { text-decoration: none; background: linear-gradient(135deg, #8C1D40, #c2185b) !important; }
         .v2-glow-btn {
             background: linear-gradient(145deg, #ff6b6b, #f093fb, #f5576c);
             background-size: 200% 200%;
@@ -813,6 +815,9 @@
         <button class="v2-glow-btn" id="v2NotifyBtn">
             <i class="fas fa-magic"></i> ✨ Try Latest Version 2.0<i class="fas fa-arrow-right"></i>
         </button>
+        <a class="v2-glow-btn v2-mobile-btn" href="/guides/new-uploads">
+            <i class="fas fa-mobile-screen-button"></i> 📱 Mobile view: newest by year<i class="fas fa-arrow-right"></i>
+        </a>
     </div>
 
     <section class="search-section">
@@ -820,7 +825,7 @@
         <div id="loadingNotice" class="loading-notice">
             <div class="notice-spinner"></div>
             <i class="fas fa-check-circle notice-icon-done"></i>
-            <span id="loadingNoticeText">⏳ Please wait — data is loading from Google Drive before you can search.</span>
+            <span id="loadingNoticeText">⏳ Loading files…</span>
         </div>
         <div class="search-box">
             <div class="search-input-wrapper">
@@ -1062,58 +1067,95 @@
         updateURLParams(); // clear search from URL
     }
 
-    async function loadFiles(keepSearchState = false) {
-        if (isLoading) return;
-        isLoading = true;
-        searchInput.disabled = true;
-        searchBtn.disabled = true;
-        clearSearchBtn.disabled = true;
-        
-        filesContent.innerHTML = `<div class="loading-state"><div class="spinner"></div><p>Loading latest files from Google Drive...</p></div>`;
-        try {
-            const url = `${SCRIPT_URL}?t=${Date.now()}&sort=${currentSort}&order=${currentOrder}`;
-            const response = await fetch(url);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const text = await response.text();
-            let data;
-            try { data = JSON.parse(text); } catch(e) { throw new Error('Invalid response format'); }
-            if (data && data.success && Array.isArray(data.files)) {
-                if (window.AB && AB.removed) await Promise.all([AB.links(), AB.removed(), AB.ytLinks()]);
-                // YouTube links students shared sit with the files
-                if (window.AB && AB.ytItems) data.files = AB.ytItems.map(l => ({ id: l.id, name: l.t + ' (' + l.s + ')', url: l.u, icon: 'video', size: 0, dateUploaded: l.created || l.d })).concat(data.files);
-                allFiles = data.files.filter(f => !(window.AB && AB.isRemoved && (AB.isRemoved(f.url) || AB.broken[f.url]))).map(f => ({ ...f, size: f.size || 0, dateUploaded: f.dateUploaded || new Date().toISOString() }));
-                if (!keepSearchState) {
-                    // If we have currentSearch from URL params, apply it
-                    if (currentSearch) {
-                        const lower = currentSearch.toLowerCase();
-                        filteredFiles = allFiles.filter(f => f.name.toLowerCase().includes(lower) || f.icon.toLowerCase().includes(lower));
-                    } else {
-                        filteredFiles = [...allFiles];
-                    }
-                } else {
-                    if (currentSearch) {
-                        const lower = currentSearch.toLowerCase();
-                        filteredFiles = allFiles.filter(f => f.name.toLowerCase().includes(lower) || f.icon.toLowerCase().includes(lower));
-                    } else {
-                        filteredFiles = [...allFiles];
-                    }
-                }
-                renderFiles(filteredFiles);
-            } else throw new Error('Invalid data');
-        } catch (err) {
-            console.error(err);
-            filesContent.innerHTML = `<div class="error-state"><div class="empty-icon"><i class="fas fa-cloud-slash fa-3x"></i></div><h3>Sync Failed</h3><p>${err.message}</p><button class="retry-btn" onclick="window.loadFiles()"><i class="fas fa-redo-alt"></i> Retry Now</button></div>`;
-        } finally {
-            isLoading = false;
-            searchInput.disabled = false;
-            searchBtn.disabled = false;
-            clearSearchBtn.disabled = false;
-            // Update loading notice to "ready" state
-            loadingNotice.classList.add('done');
-            loadingNoticeText.textContent = '✅ Data loaded — you can now search freely.';
-            setTimeout(() => { loadingNotice.classList.add('hidden'); }, 3000);
-            updateSortButtons();
+    // Files show at once from the saved copy and the UniHub library index; the Drive list
+    // (an Apps Script that can take minutes or fail) is merged in when it arrives.
+    const CACHE_KEY = 'ab.latest.drive';
+    let driveFiles = [], indexFiles = [], driveState = 'loading';
+    function idOf(url) { const m = /\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})|\/folders\/([\w-]{20,})/.exec(url || ''); return m ? (m[1] || m[2] || m[3]) : url; }
+    function iconFor(t, u) {
+        if (/\/folders\//.test(u)) return 'folder';
+        if (/youtube\.com|youtu\.be/.test(u)) return 'video';
+        t = t.toLowerCase();
+        if (/\.pptx?\b/.test(t)) return 'presentation';
+        if (/\.docx?\b/.test(t)) return 'document';
+        if (/\.(xlsx?|csv)\b/.test(t)) return 'spreadsheet';
+        if (/\.(jpe?g|png|heic|webp)\b/.test(t)) return 'image';
+        return 'pdf';
+    }
+    function applySearch() {
+        if (currentSearch) {
+            const lower = currentSearch.toLowerCase();
+            filteredFiles = allFiles.filter(f => f.name.toLowerCase().includes(lower) || f.icon.toLowerCase().includes(lower));
+        } else filteredFiles = [...allFiles];
+    }
+    function mergeAll() {
+        const seen = new Set(), out = [];
+        const yt = (window.AB && AB.ytItems || []).map(l => ({ id: l.id, name: l.t + ' (' + l.s + ')', url: l.u, icon: 'video', size: 0, dateUploaded: l.created || l.d }));
+        for (const f of yt.concat(driveFiles, indexFiles)) {
+            const k = idOf(f.url);
+            if (!f.url || seen.has(k)) continue;
+            if (window.AB && AB.isRemoved && (AB.isRemoved(f.url) || (AB.broken && AB.broken[f.url]))) continue;
+            seen.add(k);
+            out.push({ ...f, size: f.size || 0, dateUploaded: f.dateUploaded || new Date().toISOString() });
         }
+        allFiles = out;
+        applySearch();
+        renderFiles(filteredFiles);
+    }
+    function setNotice(text, done) {
+        loadingNotice.classList.remove('hidden');
+        loadingNotice.classList.toggle('done', !!done);
+        loadingNoticeText.textContent = text;
+        if (done) setTimeout(() => { loadingNotice.classList.add('hidden'); }, 4000);
+    }
+    async function loadIndex() {
+        try {
+            const m = await (await fetch('/assets/app/materials.json', { cache: 'no-cache' })).json();
+            indexFiles = (m.items || []).filter(i => i.u && i.d && i.p !== '/banks/subjects_mobile').map(i => ({
+                id: idOf(i.u), name: i.t + (i.s ? ' (' + i.s + ')' : ''), url: i.u, icon: iconFor(i.t, i.u), size: 0,
+                dateUploaded: i.d + 'T12:00:00' }));
+        } catch (e) { indexFiles = []; }
+    }
+    function fetchWithTimeout(url, ms) {
+        const ctl = new AbortController();
+        const t = setTimeout(() => ctl.abort(), ms);
+        return fetch(url, { signal: ctl.signal, credentials: 'omit' }).finally(() => clearTimeout(t));
+    }
+    async function loadDrive() {
+        if (driveState === 'busy') return;
+        driveState = 'busy';
+        try {
+            const res = await fetchWithTimeout(`${SCRIPT_URL}?t=${Date.now()}&sort=date&order=desc`, 60000);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = JSON.parse(await res.text());
+            if (!(data && data.success && Array.isArray(data.files))) throw new Error('Invalid data');
+            driveFiles = data.files;
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), files: driveFiles })); } catch (e) {}
+            driveState = 'ok';
+            mergeAll();
+            setNotice('✅ Up to date with Google Drive.', true);
+        } catch (err) {
+            console.warn('Drive list:', err);
+            driveState = 'failed';
+            setNotice(allFiles.length ? '⚠️ Google Drive is slow right now, so this shows the UniHub library and the last saved list. It will try again in a few minutes.' : '⚠️ Could not reach Google Drive. Try again in a minute.', false);
+            if (!allFiles.length) filesContent.innerHTML = `<div class="error-state"><div class="empty-icon"><i class="fas fa-cloud-slash fa-3x"></i></div><h3>Sync Failed</h3><p>${escapeHtml(err.message)}</p><button class="retry-btn" onclick="window.loadFiles()"><i class="fas fa-sync-alt"></i> Try again</button></div>`;
+        }
+    }
+    async function loadFiles() {
+        // 1. saved Drive list, shown at once
+        try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); if (c && Array.isArray(c.files)) driveFiles = c.files; } catch (e) {}
+        try { if (window.AB && AB.ytItems && !AB.ytItems.length) AB.ytItems = JSON.parse(localStorage.getItem('ab.yt')) || []; } catch (e) {}
+        if (driveFiles.length) mergeAll();
+        // 2. the library index (a small file on this site, fast)
+        await loadIndex();
+        mergeAll();
+        isLoading = false;
+        searchInput.disabled = searchBtn.disabled = clearSearchBtn.disabled = false;
+        updateSortButtons();
+        setNotice('⏳ Files are ready to search. Checking Google Drive for the newest uploads…', false);
+        // 3. removed/broken lists and student YouTube links, then Drive
+        if (window.AB && AB.removed) Promise.all([AB.links(), AB.removed(), AB.ytLinks()]).then(mergeAll, () => {});
+        loadDrive();
     }
 
     function openFile(url) { window.open(url, '_blank'); }
@@ -1172,8 +1214,8 @@
     
     document.addEventListener('DOMContentLoaded', () => {
         loadURLParams();
-        loadFiles(true);
-        setInterval(() => { if (!isLoading) loadFiles(true); }, 300000);
+        loadFiles();
+        setInterval(() => { if (driveState !== 'busy') loadDrive(); }, 300000);
     });
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-4DE6YQ7Q2M"></script>
