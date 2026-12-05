@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Semester and cumulative average calculator | UniHub</title>
+    <meta name="description" content="Calculate your semester average from your course marks and credit hours, and see how this semester changes your cumulative average. Free, works in your browser.">
+    <link rel="canonical" href="https://asubank.org/guides/average-calculator">
+    <meta property="og:title" content="Semester and cumulative average calculator">
+    <meta property="og:description" content="Calculate your semester average from your course marks and credit hours, and see how this semester changes your cumulative average. Free, works in your browser.">
+    <meta property="og:type" content="article">
+    <meta name="theme-color" content="#f2f2f7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="UniHub">
+    <script>try{var d=localStorage.getItem('darkMode');if(d==='enabled'||(d===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+    <link rel="stylesheet" href="/assets/app/app.css?v=5">
+    <script src="/assets/app/app.js?v=6" defer></script>
+    <style>.ab-prose p,.ab-prose li{line-height:1.75}.ab-prose ul,.ab-prose ol{padding-inline-start:22px}.ab-prose h3{margin:18px 0 6px}
+    .g-meta{color:var(--ab-label-2);font-size:14px;margin-top:6px}.g-box{background:var(--ab-surface);border-radius:var(--ab-radius);box-shadow:var(--ab-shadow);padding:16px 18px;margin:12px 0}
+    .g-ar{direction:rtl;text-align:right}.g-related a{display:block;padding:6px 0}.calc-row{display:grid;grid-template-columns:1fr 90px 90px 36px;gap:8px;margin:6px 0}.calc-row input{min-height:40px;border-radius:10px;border:0;padding:0 10px;font:inherit;font-size:16px;background:var(--ab-fill);color:var(--ab-label);width:100%;box-sizing:border-box}.calc-btn{min-height:40px;padding:0 16px;border-radius:999px;border:0;font:inherit;font-weight:600;cursor:pointer;background:var(--ab-fill);color:var(--ab-label)}.calc-btn.main{background:var(--ab-accent);color:#fff}html.dark .calc-btn.main{color:#000}.calc-out{font-size:18px;margin-top:12px}.calc-out b{font-size:28px}.calc-x{border:0;background:none;color:var(--ab-label-3);font-size:20px;cursor:pointer}</style>
+</head>
+<body class="ab" data-ab-recent="Semester and cumulative average calculator">
+    <a class="ab-skip" href="#main">Skip to content</a>
+    <header class="ab-nav">
+        <div class="ab-wrap ab-nav-row">
+            <div class="ab-nav-l"><a class="ab-brand" href="/"><img src="/assets/img/ASU_Jordan_logo-removebg-preview.png" alt="" width="30" height="30"><span>UniHub</span></a></div>
+            <div class="ab-nav-title" aria-hidden="true">Average calculator</div>
+            <div class="ab-nav-r"></div>
+        </div>
+    </header>
+
+    <main id="main" class="ab-wrap">
+        <article>
+        <div class="ab-head">
+            <div class="ab-eyebrow">Study guide · دليل دراسي</div>
+            <h1 class="ab-large">Semester and cumulative average calculator</h1>
+            <p class="ab-sub-ar" lang="ar" dir="rtl">حاسبة المعدل الفصلي والتراكمي</p>
+            <p class="g-meta">Written by the UniHub student team · Updated 5 December 2026 · 4 min read</p>
+        </div>
+
+        <section class="ab-section ab-prose">
+            <p>Your average is weighted by credit hours: a 3-hour course moves it more than a 1-hour lab. Enter your courses below to get your semester average, then add your previous cumulative average to see where you will stand after this semester. Nothing you type leaves your device.</p>
+            <div class="g-box" id="calc">
+                <h3 style="margin-top:0">This semester</h3>
+                <div class="calc-row" style="font-size:13px;color:var(--ab-label-2)"><span>Course (optional)</span><span>Mark /100</span><span>Hours</span><span></span></div>
+                <div id="rows"></div>
+                <button class="calc-btn" type="button" id="add">+ Add course</button>
+                <h3>Before this semester (optional)</h3>
+                <div class="calc-row" style="grid-template-columns:1fr 1fr"><input id="oldAvg" type="number" min="0" max="100" step="0.01" placeholder="Cumulative average" aria-label="Previous cumulative average"><input id="oldHrs" type="number" min="0" step="1" placeholder="Hours completed" aria-label="Hours completed before this semester"></div>
+                <p style="margin-top:12px"><button class="calc-btn main" type="button" id="go">Calculate</button></p>
+                <div class="calc-out" id="out" role="status" aria-live="polite"></div>
+            </div>
+            <h2>How the calculation works</h2>
+            <p>Multiply each course mark by its credit hours, add the results, and divide by the total hours. For example, 80 in a 3-hour course, 90 in a 3-hour course and 70 in a 2-hour course give (240 + 270 + 140) ÷ 8 = <b>81.25</b>.</p>
+            <p>Your new cumulative average works the same way: (old average × old hours + semester average × semester hours) ÷ all hours. If you had 78 over 60 hours and score 85 over 15 hours this semester, the result is (4680 + 1275) ÷ 75 = <b>79.4</b>. Notice how a strong semester only moves the cumulative average a little once you have many hours behind you. That is why the first two years matter so much.</p>
+            <h2>What your average means</h2>
+            <p>The calculator shows the grade band from the scale on our <a href="/guides/grading-scale-asu">grading scale page</a>: Excellent 84 and above (92+ with honours), Very good 76 to under 84, Good 68 to under 76, and Pass 60 to under 68. Universities and faculties can have extra rules for repeated courses, probation and honours lists, so treat this as an estimate and check your official record.</p>
+            <h2>Tips to raise your average</h2>
+            <ul>
+                <li>Put your energy where the hours are: a few extra marks in a 3-hour course are worth more than in a 1-hour course.</li>
+                <li>Coursework counts. Quizzes, assignments and the midterm often decide your grade before the final.</li>
+                <li>Use the <a href="/guides/final-mark">final mark calculator</a> to see what you need in each final.</li>
+                <li>Plan with past papers early, not the night before; see <a href="/guides/exam-week">Exam week plan</a>.</li>
+            </ul>
+        </section>
+        <section class="ab-section ab-prose g-ar" lang="ar" dir="rtl">
+            <div class="ab-section-h"><h2>بالعربي</h2></div>
+            <p>المعدل يُحسب حسب الساعات المعتمدة: اضرب علامة كل مادة في عدد ساعاتها، اجمع النتائج، واقسم على مجموع الساعات. مثال: ٨٠ في مادة ٣ ساعات، ٩٠ في مادة ٣ ساعات، و٧٠ في مادة ساعتين = ٦٥٠ ÷ ٨ = ٨١٫٢٥.</p>
+            <p>المعدل التراكمي الجديد = (المعدل السابق × الساعات السابقة + المعدل الفصلي × ساعات الفصل) ÷ مجموع الساعات. كلما زادت ساعاتك المقطوعة صار تحريك المعدل التراكمي أصعب، لذلك السنوات الأولى مهمة جداً. اكتب علاماتك في الحاسبة أعلاه، ولا يُرسل أي شيء خارج جهازك.</p>
+        </section>
+        <section class="ab-section ab-prose g-related">
+            <div class="ab-section-h"><h2>Keep going</h2><span class="ar" lang="ar" dir="rtl">اقرأ أيضاً</span></div>
+            <a href="/guides/exam-week">Exam week plan: the last 7 days before a university exam ›</a>
+            <a href="/guides/study-with-past-papers">How to study with past papers and test banks ›</a>
+            <a href="/guides/first-year">First-year guide: finding your way at university with UniHub ›</a>
+            <a href="/guides/grading-scale-asu">Grading scale ›</a>
+        </section>
+        <p class="ab-foot">UniHub is a free, student-run project and is not made by or affiliated with any university. Always check official university announcements for dates and rules.
+        <span lang="ar" dir="rtl">UniHub مشروع طلابي مجاني وغير تابع لأي جامعة؛ تأكد دائماً من إعلانات الجامعة الرسمية.</span></p>
+        </article>
+    </main>
+    <script>
+    (function () {
+        var rows = document.getElementById('rows');
+        function band(a) { return a >= 92 ? 'Excellent with honours · ممتاز مع مرتبة الشرف' : a >= 84 ? 'Excellent · ممتاز' : a >= 76 ? 'Very good · جيد جداً' : a >= 68 ? 'Good · جيد' : a >= 60 ? 'Pass · مقبول' : 'Below 60 · أقل من 60'; }
+        function addRow(mark, hrs) {
+            var d = document.createElement('div'); d.className = 'calc-row';
+            d.innerHTML = '<input type="text" placeholder="e.g. Calculus 1" aria-label="Course name" dir="auto"><input type="number" min="0" max="100" step="0.01" aria-label="Mark out of 100" value="' + (mark || '') + '"><input type="number" min="0" max="12" step="1" aria-label="Credit hours" value="' + (hrs || 3) + '"><button class="calc-x" type="button" aria-label="Remove course">×</button>';
+            d.querySelector('.calc-x').onclick = function () { d.remove(); };
+            rows.appendChild(d);
+        }
+        for (var i = 0; i < 4; i++) addRow('', 3);
+        document.getElementById('add').onclick = function () { addRow('', 3); };
+        document.getElementById('go').onclick = function () {
+            var sum = 0, hrs = 0;
+            rows.querySelectorAll('.calc-row').forEach(function (r) {
+                var inp = r.querySelectorAll('input'), m = parseFloat(inp[1].value), h = parseFloat(inp[2].value);
+                if (!isNaN(m) && !isNaN(h) && h > 0 && m >= 0 && m <= 100) { sum += m * h; hrs += h; }
+            });
+            var out = document.getElementById('out');
+            if (!hrs) { out.textContent = 'Enter at least one mark and its hours.'; return; }
+            var sem = sum / hrs, h = 'Semester average: <b>' + sem.toFixed(2) + '</b><br>' + band(sem) + ' · ' + hrs + ' hours';
+            var oa = parseFloat(document.getElementById('oldAvg').value), oh = parseFloat(document.getElementById('oldHrs').value);
+            if (!isNaN(oa) && !isNaN(oh) && oh > 0 && oa >= 0 && oa <= 100) {
+                var cum = (oa * oh + sum) / (oh + hrs);
+                h += '<br><br>New cumulative average: <b>' + cum.toFixed(2) + '</b><br>' + band(cum) + ' · ' + (oh + hrs) + ' hours (' + (cum >= oa ? '+' : '') + (cum - oa).toFixed(2) + ')';
+            }
+            out.innerHTML = h;
+        };
+    })();
+    </script>
+    <script>/* AdSense, website only: never in the apps' web views */if(!/ASUBankApp/.test(navigator.userAgent)&&!(window.webkit&&window.webkit.messageHandlers))(function(){var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7033538324685491';document.head.appendChild(s);})();</script>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4DE6YQ7Q2M"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-4DE6YQ7Q2M');
+    </script>
+</body>
+</html>

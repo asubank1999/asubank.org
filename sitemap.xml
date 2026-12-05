@@ -5,10 +5,6 @@
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
-    <loc>https://asubank.org/apps/adminpanel_subs</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
     <loc>https://asubank.org/apps/daftari</loc>
     <lastmod>2026-10-18</lastmod>
   </url>
@@ -141,14 +137,6 @@
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
-    <loc>https://asubank.org/banks/subjects_android</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/banks/subjects_mobile</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
     <loc>https://asubank.org/banks/summaries</loc>
     <lastmod>2026-10-18</lastmod>
   </url>
@@ -170,10 +158,6 @@
   </url>
   <url>
     <loc>https://asubank.org/guides/browse_more</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/guides/browse_more_mobile</loc>
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
@@ -229,10 +213,6 @@
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
-    <loc>https://asubank.org/guides/latest_v2</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
     <loc>https://asubank.org/guides/links</loc>
     <lastmod>2026-10-18</lastmod>
   </url>
@@ -257,14 +237,6 @@
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
-    <loc>https://asubank.org/legal/private_pdfs_confirmation</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/legal/private_pdfs_disagree</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
     <loc>https://asubank.org/legal/uni_tos</loc>
     <lastmod>2026-10-18</lastmod>
   </url>
@@ -273,55 +245,7 @@
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
-    <loc>https://asubank.org/portal/agreement-page</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/portal/agreement-page_android</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/portal/agreement-page_desktop</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/portal/agreement-page_mobile</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/portal/confirm_device</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/portal/indexuserportal</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/portal/refuasal_page</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/portal/refuasal_page_android</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
     <loc>https://asubank.org/requests/matcher</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/requests/matcher_admin</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/requests/matcher_confirm</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/requests/portal_to_rating</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/requests/private_pdfs</loc>
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
@@ -361,15 +285,7 @@
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
-    <loc>https://asubank.org/schedules/asu_date_asu2025_2026</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
     <loc>https://asubank.org/schedules/bus20251</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/schedules/cal2026</loc>
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
@@ -377,31 +293,11 @@
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
-    <loc>https://asubank.org/schedules/pt2026</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
     <loc>https://asubank.org/schedules/ramadan_timetable</loc>
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
-    <loc>https://asubank.org/students_requests/portal_to_rating</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/students_requests/rating</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/students_requests/student_request_portal</loc>
-    <lastmod>2025-10-07</lastmod>
-  </url>
-  <url>
     <loc>https://asubank.org/upload/dupload</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
-    <loc>https://asubank.org/upload/googledrive_fileupload</loc>
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
@@ -421,10 +317,6 @@
     <lastmod>2026-10-18</lastmod>
   </url>
   <url>
-    <loc>https://asubank.org/upload/suggest_to_whatsapp</loc>
-    <lastmod>2026-10-18</lastmod>
-  </url>
-  <url>
     <loc>https://asubank.org/upload/uploadmethod</loc>
     <lastmod>2026-10-18</lastmod>
   </url>
@@ -434,4 +326,9 @@
   <url><loc>https://asubank.org/apps/download</loc></url>
   <url><loc>https://asubank.org/legal/report</loc></url>
   <url><loc>https://asubank.org/legal/copyright</loc></url>
+  <url><loc>https://asubank.org/guides/study-with-past-papers</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://asubank.org/guides/exam-week</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://asubank.org/guides/average-calculator</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://asubank.org/guides/first-year</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://asubank.org/guides/new-uploads</loc><lastmod>2026-12-05</lastmod></url>
 </urlset>
