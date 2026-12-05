@@ -574,7 +574,7 @@
       popularSection.style.display = 'flex';
       popularChips.innerHTML = `<span class="chips-loading"><span class="spin-sm"></span> Loading…</span>`;
       try {
-        const res  = await fetch(`${SCRIPT_URL}?action=popular_searches&limit=8&t=${Date.now()}`);
+        const res  = await fetchWithTimeout(`${SCRIPT_URL}?action=popular_searches&limit=8&t=${Date.now()}`, 20000);
         const data = await res.json();
         if (!data.success || !data.searches?.length) { popularSection.style.display = 'none'; return; }
         popularSection.style.display = 'flex';
@@ -586,7 +586,7 @@
 
     function trackSearchTerm(term) {
       if (!term || term.trim().length < 2) return;
-      fetch(`${SCRIPT_URL}?action=track_search&term=${encodeURIComponent(term.trim())}&t=${Date.now()}`).catch(()=>{});
+      fetch(`${SCRIPT_URL}?action=track_search&term=${encodeURIComponent(term.trim())}&t=${Date.now()}`,{credentials:'omit'}).catch(()=>{});
     }
 
     function applyChipSearch(term) { searchInput.value = term; executeSearch(); }
@@ -667,7 +667,14 @@
           <div class="row-date">${fmtDate(f.dateUploaded)}</div>
         </div>`).join('')}</div>`;
     }
-    function renderFiles(files) { updateStats(files); filesContent.innerHTML = currentView==='grid'?renderGrid(files):renderList(files); }
+    let SHOW = 300;
+    function renderFiles(files) {
+      updateStats(files);
+      const list = sorted(files), part = list.slice(0, SHOW);
+      filesContent.innerHTML = (currentView==='grid'?renderGrid(part):renderList(part)) +
+        (list.length > SHOW ? `<p style="text-align:center;margin:18px 0"><button class="retry-btn" onclick="showMore()">Show more (${list.length - SHOW} left)</button></p>` : '');
+    }
+    function showMore(){ SHOW += 300; renderFiles(filteredFiles); }
 
     /* ══ URL ══ */
     function pushURL() {
@@ -692,30 +699,72 @@
     function executeSearch() {
       currentSearch=searchInput.value.trim();
       if(currentSearch.length>=2){trackSearchTerm(currentSearch);setTimeout(loadPopularSearches,1600);}
-      pushURL(); loadFiles();
+      pushURL(); SHOW = 300; applySearch(); renderFiles(filteredFiles);
     }
-    function clearSearch(){searchInput.value='';currentSearch='';pushURL();loadFiles();}
+    function clearSearch(){searchInput.value='';currentSearch='';pushURL();SHOW=300;applySearch();renderFiles(filteredFiles);}
 
     /* ══ LOAD ══ */
-    async function loadFiles() {
-      if(isLoading) return;
+    // Files show at once from the saved Drive list (shared with /guides/latest) and the UniHub library
+    // index; the Drive script (slow, often fails) is merged in when it answers.
+    const CACHE_KEY = 'ab.latest.drive';
+    let driveFiles = [], indexFiles = [], driveState = 'idle';
+    function idOf(url){const m=/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})|\/folders\/([\w-]{20,})/.exec(url||'');return m?(m[1]||m[2]||m[3]):url;}
+    function iconFor(t,u){
+      if(/\/folders\//.test(u))return 'folder'; if(/youtube\.com|youtu\.be/.test(u))return 'video';
+      t=t.toLowerCase(); if(/\.pptx?\b/.test(t))return 'presentation'; if(/\.docx?\b/.test(t))return 'document';
+      if(/\.(xlsx?|csv)\b/.test(t))return 'spreadsheet'; if(/\.(jpe?g|png|heic|webp)\b/.test(t))return 'image'; return 'pdf';
+    }
+    function applySearch(){
+      const q=currentSearch.toLowerCase();
+      filteredFiles = q ? allFiles.filter(f=>f.name.toLowerCase().includes(q)) : allFiles;
+    }
+    function mergeAll(){
+      const seen=new Set(), out=[];
+      for(const f of driveFiles.concat(indexFiles)){
+        const k=idOf(f.url);
+        if(!f.url||seen.has(k))continue;
+        if(window.AB&&((AB.isRemoved&&AB.isRemoved(f.url))||(AB.broken&&AB.broken[f.url])))continue;
+        seen.add(k); out.push({...f,size:f.size||0,dateUploaded:f.dateUploaded||new Date().toISOString()});
+      }
+      allFiles=out; applySearch(); renderFiles(filteredFiles);
+    }
+    function fetchWithTimeout(url,ms){
+      const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),ms);
+      return fetch(url,{signal:ctl.signal,credentials:'omit'}).finally(()=>clearTimeout(t));
+    }
+    async function loadIndex(){
+      try{
+        const m=await (await fetch('/assets/app/materials.json',{cache:'no-cache'})).json();
+        indexFiles=(m.items||[]).filter(i=>i.u&&i.d&&i.p!=='/banks/subjects_mobile').map(i=>({
+          id:idOf(i.u),name:i.t+(i.s?' ('+i.s+')':''),url:i.u,icon:iconFor(i.t,i.u),size:0,dateUploaded:i.d+'T12:00:00'}));
+      }catch(e){indexFiles=[];}
+    }
+    async function loadDrive(){
+      if(driveState==='busy')return;
+      driveState='busy';
+      try{
+        const res=await fetchWithTimeout(`${SCRIPT_URL}?sort=date&order=desc&t=${Date.now()}`,60000);
+        if(!res.ok)throw new Error(`HTTP ${res.status}`);
+        const data=JSON.parse(await res.text());
+        if(!(data&&data.success&&Array.isArray(data.files)))throw new Error('Unexpected response');
+        driveFiles=data.files;
+        try{localStorage.setItem(CACHE_KEY,JSON.stringify({at:Date.now(),files:driveFiles}));}catch(e){}
+        driveState='ok'; mergeAll();
+      }catch(err){
+        console.warn('Drive list:',err); driveState='failed';
+        if(!allFiles.length) filesContent.innerHTML=`<div class="error-state"><div class="error-icon"><i class="fas fa-triangle-exclamation"></i></div><h3>Couldn't load files</h3><p>${escHtml(err.message)}</p><button class="retry-btn" onclick="loadFiles()"><i class="fas fa-rotate-right"></i> Try again</button></div>`;
+      }
+    }
+    async function loadFiles(){
+      if(isLoading)return;
       isLoading=true;
-      filesContent.innerHTML=`<div class="loading-state"><div class="loading-rings"><div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div></div><p>${currentSearch?`Searching &ldquo;${escHtml(currentSearch)}&rdquo;…`:'Loading files…'}</p></div>`;
-      try {
-        const p=new URLSearchParams({sort:currentSort,order:currentOrder,t:Date.now()});
-        if(currentSearch) p.set('search',currentSearch);
-        const res=await fetch(`${SCRIPT_URL}?${p}`);
-        if(!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data=await res.json();
-        if(data?.success&&Array.isArray(data.files)){
-          if(window.AB&&AB.links)await AB.links();
-          allFiles=filteredFiles=data.files.filter(f=>!(window.AB&&AB.broken&&AB.broken[f.url]));
-          renderFiles(allFiles);
-        } else throw new Error(data?.error||'Unexpected response');
-      } catch(err) {
-        console.error(err);
-        filesContent.innerHTML=`<div class="error-state"><div class="error-icon"><i class="fas fa-triangle-exclamation"></i></div><h3>Couldn't load files</h3><p>${escHtml(err.message)}</p><button class="retry-btn" onclick="loadFiles()"><i class="fas fa-rotate-right"></i> Try again</button></div>`;
-      } finally { isLoading=false; }
+      try{const c=JSON.parse(localStorage.getItem(CACHE_KEY));if(c&&Array.isArray(c.files))driveFiles=c.files;}catch(e){}
+      if(driveFiles.length)mergeAll();
+      else filesContent.innerHTML=`<div class="loading-state"><div class="loading-rings"><div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div></div><p>Loading files…</p></div>`;
+      await loadIndex(); mergeAll();
+      isLoading=false;
+      if(window.AB&&AB.links)Promise.all([AB.links(),AB.removed?AB.removed():0]).then(mergeAll,()=>{});
+      loadDrive();
     }
 
     function openFile(url){window.open(url,'_blank');}
@@ -732,7 +781,7 @@
     sortSelect.addEventListener('change',()=>{
       const [s,o]=sortSelect.value.split('-');
       currentSort=s; currentOrder=o;
-      renderFiles(filteredFiles); pushURL();
+      SHOW=300; renderFiles(filteredFiles); pushURL();
     });
 
     /* ══ EVENTS ══ */
@@ -746,10 +795,10 @@
     /* ══ INIT ══ */
     document.addEventListener('DOMContentLoaded', ()=>{
       readURL(); loadPopularSearches(); loadFiles();
-      setInterval(loadFiles, 5*60*1000);
+      setInterval(()=>{if(driveState!=='busy')loadDrive();}, 5*60*1000);
     });
 
-    window.openFile=openFile; window.loadFiles=loadFiles;
+    window.openFile=openFile; window.loadFiles=loadFiles; window.showMore=showMore;
     window.clearSearch=clearSearch; window.applyChipSearch=applyChipSearch;
   </script>
 
