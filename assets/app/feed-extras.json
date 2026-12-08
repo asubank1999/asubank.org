@@ -1,7 +1,6 @@
 {
   "en": [
     {"id": "news1", "kind": "news", "emoji": "🎬", "title": "Stories got better", "text": "Videos can now be up to 30 seconds. Tap an emoji or write a reply to answer someone's story."},
-    {"id": "news2", "kind": "news", "emoji": "💻", "title": "UniHub IT Library", "text": "More than 1,600 exam files for the I.T. majors, sorted by major. Open the Information technology tab."},
     {"id": "news3", "kind": "news", "emoji": "🔁", "title": "Subject swap", "text": "Need another section or time? Post the subject you have and the one you want, and find a student to swap with."},
     {"id": "news4", "kind": "news", "emoji": "⭐", "title": "Rate your teachers", "text": "Help other students pick their sections. Find it in Top picks on Home."},
     {"id": "news5", "kind": "news", "emoji": "📷", "title": "Swipe to the camera", "text": "Slide the Feed sideways to jump straight into the story camera.", "only": "apps"},

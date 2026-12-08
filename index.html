@@ -117,7 +117,7 @@
             </div>
         </div>
 
-        <a class="ab-card row web-only" id="officialNotice" href="/legal/announcement" style="margin:12px 0;border-inline-start:4px solid #ff9f0a"><span class="ab-tile emoji" aria-hidden="true">📢</span><div><h3>Official announcement · 7 December 2026</h3><p>Our policy on removal requests, complaints and conduct towards the team. Read the full statement.</p></div></a>
+        <a class="ab-card row web-only" id="officialNotice" data-until="2026-12-31" href="/legal/announcement" style="margin:12px 0;border-inline-start:4px solid #ff9f0a"><span class="ab-tile emoji" aria-hidden="true">📢</span><div><h3>Official announcement · 7 December 2026</h3><p>Our policy on removal requests, complaints and conduct towards the team. Read the full statement.</p></div></a>
 
         <section id="weatherCard" aria-label="Weather on campus" hidden></section>
 
@@ -285,7 +285,7 @@
                         <li><a href="/guides/faqs">FAQs</a></li>
                         <li><a href="/guides/tutorial">How to search</a></li>
                         <li><a href="/guides/about">About UniHub</a></li>
-                        <li><a href="/legal/announcement">Official announcement</a></li>
+                        <li data-until="2026-12-31"><a href="/legal/announcement">Official announcement</a></li>
                         <li><a href="/guides/contact">Contact</a></li>
                         <li><a href="/guides/links">Useful links</a></li>
                     </ul>
@@ -302,6 +302,7 @@
             </div>
             <p class="ab-copy">&copy; 2026 UniHub. All rights reserved. Not an official university website.</p>
         </footer>
+        <script>/* notices with data-until disappear after that day */(function(){var t=new Date();document.querySelectorAll('[data-until]').forEach(function(e){if(t>new Date(e.getAttribute('data-until')+'T23:59:59'))e.remove();});})();</script>
     </main>
 
     <script>
