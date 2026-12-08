@@ -598,6 +598,19 @@
       const k=1024, s=['B','KB','MB','GB'], i=Math.floor(Math.log(b)/Math.log(k));
       return parseFloat((b/Math.pow(k,i)).toFixed(1))+' '+s[i];
     }
+    // Sizes of Drive files (tools/fetch_sizes.py); folders and links have none.
+    let SIZES = {};
+    async function loadSizes() {
+        try { SIZES = await (await fetch('/assets/app/sizes.json', { cache: 'no-cache' })).json(); } catch (e) {}
+    }
+    function sizeLabel(f) {
+        if (f.size) return fmtSize(f.size);
+        if (/youtube\.com|youtu\.be/.test(f.url)) return 'YouTube';
+        if (/\/folders\//.test(f.url) || f.icon === 'folder') return 'Folder';
+        if (/docs\.google\.com/.test(f.url)) return 'Google Docs';
+        if (!/drive\.google\.com/.test(f.url)) return 'Link';
+        return '';
+    }
     function sizeClass(b) { return b<1048576?'size-sm':b<10485760?'size-md':'size-lg'; }
     function fmtDate(ds) {
       try {
@@ -652,7 +665,7 @@
           </div>
           <div class="file-name" title="${escHtml(f.name)}">${escHtml(f.name)}</div>
           <div class="card-footer">
-            <div class="card-meta"><span><i class="fas fa-weight-hanging"></i><span class="${sizeClass(f.size||0)}">${fmtSize(f.size||0)}</span></span></div>
+            <div class="card-meta"><span><i class="fas fa-weight-hanging"></i><span class="${f.size?sizeClass(f.size):''}">${sizeLabel(f)}</span></span></div>
             <div class="card-date"><i class="far fa-clock"></i> ${fmtDate(f.dateUploaded)}</div>
           </div>
         </div>`).join('')}</div>`;
@@ -663,7 +676,7 @@
         <div class="file-row" style="animation-delay:${Math.min(i*.03,.3)}s" onclick="openFile('${f.url}')">
           <div class="row-icon t-${f.icon}">${iconHtml(f.icon)}</div>
           <div class="row-name" title="${escHtml(f.name)}">${escHtml(f.name)}</div>
-          <div class="row-size ${sizeClass(f.size||0)}">${fmtSize(f.size||0)}</div>
+          <div class="row-size ${f.size?sizeClass(f.size):''}">${sizeLabel(f)}</div>
           <div class="row-date">${fmtDate(f.dateUploaded)}</div>
         </div>`).join('')}</div>`;
     }
@@ -724,7 +737,7 @@
         const k=idOf(f.url);
         if(!f.url||seen.has(k))continue;
         if(window.AB&&((AB.isRemoved&&AB.isRemoved(f.url))||(AB.broken&&AB.broken[f.url])))continue;
-        seen.add(k); out.push({...f,size:f.size||0,dateUploaded:f.dateUploaded||new Date().toISOString()});
+        seen.add(k); out.push({...f,size:f.size||SIZES[k]||0,dateUploaded:f.dateUploaded||new Date().toISOString()});
       }
       allFiles=out; applySearch(); renderFiles(filteredFiles);
     }
@@ -733,6 +746,7 @@
       return fetch(url,{signal:ctl.signal,credentials:'omit'}).finally(()=>clearTimeout(t));
     }
     async function loadIndex(){
+      await loadSizes();
       try{
         const m=await (await fetch('/assets/app/materials.json',{cache:'no-cache'})).json();
         indexFiles=(m.items||[]).filter(i=>i.u&&i.d&&i.p!=='/banks/subjects_mobile').map(i=>({

@@ -959,6 +959,19 @@
         const i = Math.floor(Math.log(bytes) / Math.log(k));
         return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
     }
+    // Sizes of Drive files (tools/fetch_sizes.py); folders and links have none.
+    let SIZES = {};
+    async function loadSizes() {
+        try { SIZES = await (await fetch('/assets/app/sizes.json', { cache: 'no-cache' })).json(); } catch (e) {}
+    }
+    function sizeLabel(f) {
+        if (f.size) return formatFileSize(f.size);
+        if (/youtube\.com|youtu\.be/.test(f.url)) return 'YouTube';
+        if (/\/folders\//.test(f.url) || f.icon === 'folder') return 'Folder';
+        if (/docs\.google\.com/.test(f.url)) return 'Google Docs';
+        if (!/drive\.google\.com/.test(f.url)) return 'Link';
+        return '';
+    }
     function getSizeClass(bytes) {
         if (bytes < 1024*1024) return 'size-sm';
         if (bytes < 1024*1024*10) return 'size-md';
@@ -1012,14 +1025,14 @@
                 <div class="file-actions"><button class="open-btn" onclick="event.stopPropagation(); openFile('${f.url}')"><i class="fas fa-external-link-alt"></i></button><button class="open-btn" title="Report this file" aria-label="Report this file" data-report-url="${escapeHtml(f.url)}" data-report-name="${escapeHtml(f.name)}"><i class="fas fa-flag"></i></button></div>
                 <div class="file-icon ${f.icon}">${getFileIconHTML(f.icon)}</div>
                 <h3 class="file-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</h3>
-                <div class="file-meta"><span><i class="fas fa-hdd"></i> <span class="${getSizeClass(f.size || 0)}">${(f.url.startsWith('https://www.youtube.com/') ? 'YouTube' : formatFileSize(f.size || 0))}</span></span><span><i class="fas fa-tag"></i> ${f.icon}</span></div>
+                <div class="file-meta"><span><i class="fas fa-hdd"></i> <span class="${f.size ? getSizeClass(f.size) : ''}">${sizeLabel(f)}</span></span><span><i class="fas fa-tag"></i> ${f.icon}</span></div>
                 <div class="file-date"><i class="far fa-clock"></i> ${formatDate(f.dateUploaded)}</div>
             </div>`).join('')}</div>`;
     }
     function renderList(files) {
         if (!files.length) return renderGrid(files);
         const sorted = sortFiles(files);
-        return `<div class="files-list">${sorted.map(f => `<div class="file-row" onclick="openFile('${f.url}')"><div class="list-icon ${f.icon}">${getFileIconHTML(f.icon)}</div><div class="list-name">${escapeHtml(f.name)}</div><div class="list-size ${getSizeClass(f.size || 0)}">${(f.url.startsWith('https://www.youtube.com/') ? 'YouTube' : formatFileSize(f.size || 0))}</div><div class="list-date">${formatDate(f.dateUploaded)}</div><button class="open-btn" title="Report this file" aria-label="Report this file" data-report-url="${escapeHtml(f.url)}" data-report-name="${escapeHtml(f.name)}"><i class="fas fa-flag"></i></button></div>`).join('')}</div>`;
+        return `<div class="files-list">${sorted.map(f => `<div class="file-row" onclick="openFile('${f.url}')"><div class="list-icon ${f.icon}">${getFileIconHTML(f.icon)}</div><div class="list-name">${escapeHtml(f.name)}</div><div class="list-size ${f.size ? getSizeClass(f.size) : ''}">${sizeLabel(f)}</div><div class="list-date">${formatDate(f.dateUploaded)}</div><button class="open-btn" title="Report this file" aria-label="Report this file" data-report-url="${escapeHtml(f.url)}" data-report-name="${escapeHtml(f.name)}"><i class="fas fa-flag"></i></button></div>`).join('')}</div>`;
     }
 
     function renderFiles(files) {
@@ -1087,7 +1100,7 @@
             if (!f.url || seen.has(k)) continue;
             if (window.AB && AB.isRemoved && (AB.isRemoved(f.url) || (AB.broken && AB.broken[f.url]))) continue;
             seen.add(k);
-            out.push({ ...f, size: f.size || 0, dateUploaded: f.dateUploaded || new Date().toISOString() });
+            out.push({ ...f, size: f.size || SIZES[k] || 0, dateUploaded: f.dateUploaded || new Date().toISOString() });
         }
         allFiles = out;
         applySearch();
@@ -1100,6 +1113,7 @@
         if (done) setTimeout(() => { loadingNotice.classList.add('hidden'); }, 4000);
     }
     async function loadIndex() {
+        await loadSizes();
         try {
             const m = await (await fetch('/assets/app/materials.json', { cache: 'no-cache' })).json();
             indexFiles = (m.items || []).filter(i => i.u && i.d && i.p !== '/banks/subjects_mobile').map(i => ({
