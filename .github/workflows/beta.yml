@@ -1,0 +1,40 @@
+# Builds the UniHub Beta page (beta-app/, React + Tailwind) into beta/,
+# served at https://asubank.org/beta/
+name: Beta page build
+
+on:
+  push:
+    branches: [main]
+    paths: ['beta-app/**', '.github/workflows/beta.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: beta-page
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install
+        working-directory: beta-app
+        run: npm install --no-audit --no-fund
+      - name: Build
+        working-directory: beta-app
+        run: npm run build
+      - name: Commit if changed
+        run: |
+          git add -A beta
+          if git diff --cached --quiet; then echo "beta unchanged"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build the beta page"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

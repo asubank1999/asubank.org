@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* shadcn base colours (UniHub orange as primary) */
+:root {
+  --radius: 0.75rem;
+  --background: hsl(30 40% 98%);
+  --foreground: hsl(20 14% 10%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(20 14% 10%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(20 14% 10%);
+  --primary: hsl(22 92% 48%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(30 30% 94%);
+  --secondary-foreground: hsl(20 14% 15%);
+  --muted: hsl(30 25% 94%);
+  --muted-foreground: hsl(20 8% 42%);
+  --accent: hsl(30 35% 92%);
+  --accent-foreground: hsl(20 14% 12%);
+  --destructive: hsl(0 72% 51%);
+  --border: hsl(25 20% 87%);
+  --input: hsl(25 20% 87%);
+  --ring: hsl(22 92% 48%);
+}
+
+.dark {
+  --background: hsl(20 10% 7%);
+  --foreground: hsl(30 20% 95%);
+  --card: hsl(20 8% 11%);
+  --card-foreground: hsl(30 20% 95%);
+  --popover: hsl(20 8% 11%);
+  --popover-foreground: hsl(30 20% 95%);
+  --primary: hsl(24 95% 55%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(20 6% 17%);
+  --secondary-foreground: hsl(30 20% 95%);
+  --muted: hsl(20 6% 16%);
+  --muted-foreground: hsl(25 8% 65%);
+  --accent: hsl(20 6% 19%);
+  --accent-foreground: hsl(30 20% 95%);
+  --destructive: hsl(0 62% 45%);
+  --border: hsl(20 6% 22%);
+  --input: hsl(20 6% 22%);
+  --ring: hsl(24 95% 55%);
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+/* From the component's instructions */
+@theme inline {
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+}
+
+:root {
+  --destructive-foreground: hsl(0 0% 100%);
+}
+
+.dark {
+  --destructive-foreground: hsl(0 0% 0%);
+}
+
+@layer base {
+  * { @apply border-border; }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, sans-serif;
+  }
+}
