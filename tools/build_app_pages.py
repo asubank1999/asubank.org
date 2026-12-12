@@ -15,7 +15,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {'archive', 'tools', 'assets', 'icons', 'banks', 'ios', '.github', '.git', 'qrscan'}
+SKIP_DIRS = {'archive', 'tools', 'assets', 'icons', 'banks', 'ios', '.github', '.git', 'qrscan', 'beta', 'beta-app'}
 SKIP_FILES = {'404.html', 'offline.html', 'guides/latest_updates.html', 'guides/search.html', 'guides/saved.html',
               'upload/uploadmethod.html', 'index.html',
               'guides/final-mark.html', 'guides/new-uploads.html', 'guides/absences.html', 'guides/flashcards.html'}
