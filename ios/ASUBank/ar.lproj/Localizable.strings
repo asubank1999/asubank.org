@@ -168,6 +168,7 @@
 "A free, student-run project" = "مشروع طلابي مجاني";
 "A line about you (optional)" = "سطر عنك (اختياري)";
 "A neater owner star on profile photos" = "A neater owner star on profile photos";
+"A new floating dock replaces the tab bar" = "شريط عائم جديد بدل شريط التبويبات";
 "A new look for posting a video story, with your video playing while you edit" = "شكل جديد لنشر قصة فيديو، مع تشغيل الفيديو أثناء التعديل";
 "A new look for the chat" = "شكل جديد للدردشة";
 "A new story screen with more fonts, text effects, colors, gradient backgrounds and moving text" = "شاشة قصص جديدة بخطوط وتأثيرات نصية وألوان أكثر، وخلفيات متدرجة ونص متحرك";
@@ -506,6 +507,7 @@
 "Chapter 4: PDF 1" = "الفصل 4: دالة الكثافة 1";
 "Chapter 4: PDF 2" = "الفصل 4: دالة الكثافة 2";
 "Chat" = "الدردشة";
+"Chat has its own dock: messages, rooms, new message, friends, who's online and your profile" = "للدردشة شريطها الخاص: الرسائل والغرف ورسالة جديدة والأصدقاء والمتصلون وملفك الشخصي";
 "Chat messages" = "رسائل الدردشة";
 "Chat moderation" = "إدارة الدردشة";
 "Chat rooms" = "غرف الدردشة";
@@ -1217,6 +1219,7 @@
 "Last updated November 2026." = "آخر تحديث: تشرين الثاني 2026.";
 "Last updated: September 10, 2026" = "آخر تحديث: 10 أيلول 2026";
 "Later" = "لاحقاً";
+"Latest" = "الأحدث";
 "Latest Materials" = "أحدث المواد";
 "Latest study materials and resources." = "أحدث المواد والمصادر الدراسية.";
 "Latest uploads" = "أحدث الملفات";
@@ -1376,6 +1379,7 @@
 "Neon" = "Neon";
 "Network error. Check your connection and try again." = "خطأ في الشبكة. تحقق من اتصالك وحاول مجددًا.";
 "Never miss a lecture" = "لا تفوّت أي محاضرة";
+"New" = "جديد";
 "New %d" = "الجديد %d";
 "New %lld" = "الجديد %lld";
 "New %@" = "الجديد %@";
@@ -1531,6 +1535,7 @@
 "On the website" = "على الموقع";
 "One quick thing" = "أمر سريع واحد";
 "One-on-one help" = "مساعدة فردية";
+"Online" = "متصلون";
 "Online (Zoom/Teams)" = "عبر الإنترنت (Zoom/Teams)";
 "Online now" = "متصل الآن";
 "Online · %d" = "متصل · %d";
@@ -1744,6 +1749,7 @@
 "Questions about donating." = "أسئلة حول التبرع.";
 "Questions before you pay." = "أسئلة قبل الدفع.";
 "Questions, broken links, takedown requests or ideas — we usually reply within a day." = "أسئلة، روابط معطلة، طلبات إزالة أو أفكار: نرد عادةً خلال يوم.";
+"Quick" = "سريع";
 "Quick answers about UniHub." = "إجابات سريعة عن UniHub.";
 "Quick links" = "روابط سريعة";
 "Quick questions" = "أسئلة سريعة";
@@ -2092,6 +2098,7 @@
 "Streak" = "السلسلة";
 "Streak, daily goal and minutes per subject" = "السلسلة والهدف اليومي والدقائق لكل مادة";
 "Strong and steady" = "قوي وثابت";
+"Structured" = "منظّم";
 "Structured submission" = "إرسال منظّم";
 "Structured submissions take PDF, Word, PowerPoint and photos only." = "الإرسال المنظم يقبل ملفات PDF وWord وPowerPoint والصور فقط.";
 "Stuck on something? Ask other students" = "واجهت صعوبة؟ اسأل الطلاب الآخرين";
@@ -2245,6 +2252,7 @@
 "The app restarts so the new colors load cleanly." = "يُعاد تشغيل التطبيق لتظهر الألوان الجديدة بشكل سليم.";
 "The apps have no analytics. The website uses Google Analytics to count visits." = "لا توجد أدوات تحليل في التطبيقات. أما الموقع فيستخدم Google Analytics لإحصاء الزيارات.";
 "The calendar card on Home counts down live and shows the next week too" = "بطاقة التقويم في الرئيسية تعدّ الأيام مباشرة وتعرض الأسبوع القادم أيضاً";
+"The calendar card on Home shows the nearest date first" = "بطاقة التقويم في الرئيسية تعرض أقرب موعد أولاً";
 "The camera button offers Camera, Photos and videos, Voice story and Text story" = "زر الكاميرا يعرض: الكاميرا، الصور والفيديوهات، قصة صوتية، قصة نصية";
 "The camera is off" = "الكاميرا مغلقة";
 "The end time must be after the start time." = "يجب أن يكون وقت النهاية بعد وقت البداية.";
@@ -2444,6 +2452,7 @@
 "Upload failed. Please try again." = "فشل الرفع. يُرجى المحاولة مجددًا.";
 "Upload failed: %@" = "فشل الرفع: %@";
 "Upload files" = "رفع ملفات";
+"Upload has a dock too: quick, structured, YouTube, latest files and submissions" = "وللرفع شريط أيضاً: سريع ومنظّم وYouTube وأحدث الملفات والتسليمات";
 "Upload is rebuilt as a native screen with no limit on file size or number of files; a dropped connection picks up where it stopped" = "Upload is rebuilt as a native screen with no limit on file size or number of files; a dropped connection picks up where it stopped";
 "Upload it for others" = "ارفعه للآخرين";
 "Upload materials, help sort them, or report broken links. Email us and join the team." = "ارفع المواد، أو ساعد في ترتيبها، أو أبلغ عن الروابط المعطلة. راسلنا وانضم إلى الفريق.";
@@ -2658,6 +2667,7 @@
 "You're browsing as a guest" = "أنت تتصفح كضيف";
 "You're sending this as @%@." = "أنت ترسل هذا باسم @%@.";
 "You're welcome" = "على الرحب والسعة";
+"YouTube" = "YouTube";
 "YouTube link" = "رابط يوتيوب";
 "Your Edugate | Quizzes, course materials, and assignment submissions" = "إيديوجيت الخاص بك: الكويزات ومواد المساق وتسليم الواجبات";
 "Your Privacy Matters" = "خصوصيتك مهمة";

@@ -14,16 +14,13 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="UniHub">
     <script>try{var d=localStorage.getItem('darkMode');if(d==='enabled'||(d===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
-    <link rel="stylesheet" href="/assets/app/app.css?v=5">
-    <script src="/assets/app/app.js?v=6" defer></script>
+    <link rel="stylesheet" href="/assets/app/app.css?v=6">
+    <script src="/assets/app/app.js?v=7" defer></script>
     <script src="/assets/app/smart-name.js?v=2" defer></script>
     <script src="/assets/app/upload-page.js?v=2" defer></script>
     <style>
         .up-grid { display: grid; gap: 0 28px; }
         @media (min-width: 960px) { .up-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
-        .up-modes { display: flex; margin: 4px 0 2px; }
-        .up-modes a { flex: 1; text-align: center; color: var(--ab-label); text-decoration: none; font-size: 14px; font-weight: 500; padding: 7px 14px; border-radius: 8px; }
-        .up-modes a[aria-current="page"] { background: var(--ab-surface); box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 600; }
         .agree { display: flex; gap: 12px; align-items: flex-start; padding: 14px; background: var(--ab-surface); border-radius: var(--ab-radius); box-shadow: var(--ab-shadow); cursor: pointer; font-size: 15px; }
         .agree input { width: 24px; height: 24px; flex-shrink: 0; accent-color: var(--ab-accent); margin: 0; }
         .rules { margin: 0; padding: 14px 14px 14px 32px; background: var(--ab-surface); border-radius: var(--ab-radius); box-shadow: var(--ab-shadow); font-size: 15px; color: var(--ab-label-2); }
@@ -76,10 +73,7 @@
             <p class="ab-sub">For formal files that should be filed properly: subject, type, year and title are needed. <span lang="ar" dir="rtl">إرسال منظم للملفات</span></p>
         </div>
 
-        <nav class="ab-seg up-modes" aria-label="Upload type">
-            <a href="/upload/gupload">Quick upload</a>
-            <a href="/upload/dupload" aria-current="page">Structured submission</a>
-        </nav>
+        <div class="web-only" data-ab-dock="upload"></div>
 
         <div class="up-grid">
             <div>

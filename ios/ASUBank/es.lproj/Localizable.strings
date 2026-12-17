@@ -168,6 +168,7 @@
 "A free, student-run project" = "Un proyecto gratuito de estudiantes";
 "A line about you (optional)" = "Una línea sobre ti (opcional)";
 "A neater owner star on profile photos" = "A neater owner star on profile photos";
+"A new floating dock replaces the tab bar" = "Una barra flotante nueva sustituye a la barra de pestañas";
 "A new look for posting a video story, with your video playing while you edit" = "Un nuevo diseño para publicar historias de video, con tu video reproduciéndose mientras editas";
 "A new look for the chat" = "Un nuevo aspecto para el chat";
 "A new story screen with more fonts, text effects, colors, gradient backgrounds and moving text" = "Una nueva pantalla de historias con más fuentes, efectos de texto, colores, fondos degradados y texto en movimiento";
@@ -506,6 +507,7 @@
 "Chapter 4: PDF 1" = "Capítulo 4: PDF 1";
 "Chapter 4: PDF 2" = "Capítulo 4: PDF 2";
 "Chat" = "Chat";
+"Chat has its own dock: messages, rooms, new message, friends, who's online and your profile" = "El chat tiene su propia barra: mensajes, salas, mensaje nuevo, amigos, en línea y tu perfil";
 "Chat messages" = "Mensajes del chat";
 "Chat moderation" = "Moderación del chat";
 "Chat rooms" = "Salas de chat";
@@ -1217,6 +1219,7 @@
 "Last updated November 2026." = "Last updated November 2026.";
 "Last updated: September 10, 2026" = "Last updated: September 10, 2026";
 "Later" = "Más tarde";
+"Latest" = "Recientes";
 "Latest Materials" = "Latest Materials";
 "Latest study materials and resources." = "Latest study materials and resources.";
 "Latest uploads" = "Últimas subidas";
@@ -1376,6 +1379,7 @@
 "Neon" = "Neon";
 "Network error. Check your connection and try again." = "Network error. Check your connection and try again.";
 "Never miss a lecture" = "No te pierdas ninguna clase";
+"New" = "Nuevo";
 "New %d" = "New %d";
 "New %lld" = "New %lld";
 "New %@" = "New %@";
@@ -1531,6 +1535,7 @@
 "On the website" = "En la web";
 "One quick thing" = "Una cosa rápida";
 "One-on-one help" = "One-on-one help";
+"Online" = "En línea";
 "Online (Zoom/Teams)" = "Online (Zoom/Teams)";
 "Online now" = "En línea ahora";
 "Online · %d" = "En línea · %d";
@@ -1744,6 +1749,7 @@
 "Questions about donating." = "Questions about donating.";
 "Questions before you pay." = "Questions before you pay.";
 "Questions, broken links, takedown requests or ideas — we usually reply within a day." = "Questions, broken links, takedown requests or ideas — we usually reply within a day.";
+"Quick" = "Rápida";
 "Quick answers about UniHub." = "Quick answers about UniHub.";
 "Quick links" = "Quick links";
 "Quick questions" = "Preguntas rápidas";
@@ -2092,6 +2098,7 @@
 "Streak" = "Racha";
 "Streak, daily goal and minutes per subject" = "Racha, meta diaria y minutos por materia";
 "Strong and steady" = "Strong and steady";
+"Structured" = "Formal";
 "Structured submission" = "Envío estructurado";
 "Structured submissions take PDF, Word, PowerPoint and photos only." = "Los envíos estructurados solo aceptan PDF, Word, PowerPoint y fotos.";
 "Stuck on something? Ask other students" = "¿Atascado? Pregunta a otros estudiantes";
@@ -2245,6 +2252,7 @@
 "The app restarts so the new colors load cleanly." = "La app se reinicia para que los nuevos colores carguen bien.";
 "The apps have no analytics. The website uses Google Analytics to count visits." = "The apps have no analytics. The website uses Google Analytics to count visits.";
 "The calendar card on Home counts down live and shows the next week too" = "La tarjeta del calendario en Inicio cuenta los días en vivo y muestra también la próxima semana";
+"The calendar card on Home shows the nearest date first" = "La tarjeta del calendario en Inicio muestra primero la fecha más cercana";
 "The camera button offers Camera, Photos and videos, Voice story and Text story" = "El botón de la cámara ofrece Cámara, Fotos y videos, Historia de voz e Historia de texto";
 "The camera is off" = "La cámara está desactivada";
 "The end time must be after the start time." = "La hora de fin debe ser posterior a la de inicio.";
@@ -2444,6 +2452,7 @@
 "Upload failed. Please try again." = "Upload failed. Please try again.";
 "Upload failed: %@" = "Upload failed: %@";
 "Upload files" = "Subir archivos";
+"Upload has a dock too: quick, structured, YouTube, latest files and submissions" = "Subir también tiene barra: rápida, formal, YouTube, archivos recientes y entregas";
 "Upload is rebuilt as a native screen with no limit on file size or number of files; a dropped connection picks up where it stopped" = "Upload is rebuilt as a native screen with no limit on file size or number of files; a dropped connection picks up where it stopped";
 "Upload it for others" = "Súbelo para los demás";
 "Upload materials, help sort them, or report broken links. Email us and join the team." = "Sube materiales, ayuda a ordenarlos o reporta enlaces rotos. Escríbenos y únete al equipo.";
@@ -2658,6 +2667,7 @@
 "You're browsing as a guest" = "Estás navegando como invitado";
 "You're sending this as @%@." = "Lo envías como @%@.";
 "You're welcome" = "De nada";
+"YouTube" = "YouTube";
 "YouTube link" = "Enlace de YouTube";
 "Your Edugate | Quizzes, course materials, and assignment submissions" = "Your Edugate | Quizzes, course materials, and assignment submissions";
 "Your Privacy Matters" = "Your Privacy Matters";

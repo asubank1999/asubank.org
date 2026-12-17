@@ -1,5 +1,11 @@
 **UniHub for Android** — the native app for [asubank.org](https://asubank.org).
 
+### What's new in 1.23.0
+- A new floating dock replaces the tab bar
+- Chat has its own dock: messages, rooms, new message, friends, who's online and your profile
+- Upload has a dock too: quick, structured, YouTube, latest files and submissions
+- The calendar card on Home shows the nearest date first
+
 ### What's new in 1.22.0
 - Chats, stories and the Feed load faster, and slow connections retry by themselves
 - Swiping between tabs now slides the page with your finger

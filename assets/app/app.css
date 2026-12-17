@@ -32,7 +32,7 @@
     --ab-shadow-lg: 0 20px 60px rgba(0,0,0,.25);
     --ab-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", "Segoe UI Arabic", Tahoma, sans-serif;
     --ab-ease: cubic-bezier(.32, .72, 0, 1);
-    --ab-tabbar-h: 58px;
+    --ab-tabbar-h: 74px;
     --ab-safe-b: env(safe-area-inset-bottom, 0px);
     --ab-safe-t: env(safe-area-inset-top, 0px);
     color-scheme: light;
@@ -138,7 +138,7 @@ body.ab [lang="ar"] { font-family: var(--ab-font); }
 .ab-desk-links a { padding: 8px 12px; border-radius: 10px; color: var(--ab-label) !important; font-size: 15px; font-weight: 500; }
 .ab-desk-links a:hover { background: var(--ab-fill); }
 .ab-desk-links a[aria-current="page"] { color: var(--ab-accent) !important; background: var(--ab-accent-soft); }
-@media (min-width: 900px) { .ab-desk-links { display: flex; } }
+@media (min-width: 900px) { .ab-desk-links { display: flex; } .ab-desk-links a { white-space: nowrap; padding: 8px 10px; } .ab-nav-row { grid-template-columns: auto 1fr auto; } .ab-nav-title { justify-self: center; } }
 
 /* ---------- Large title header ---------- */
 .ab-head { padding: 8px 0 12px; }
@@ -339,37 +339,74 @@ html.dark .ab-notice { background: #2a2410; color: #f3e3a2; }
 .ab-skel + .ab-skel { border-top: .5px solid var(--ab-sep); }
 .ab-spinner { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid var(--ab-fill-2); border-top-color: var(--ab-accent); animation: ab-spin .8s linear infinite; display: inline-block; vertical-align: middle; }
 
-/* ---------- Tab bar ---------- */
+/* ---------- Floating dock: the tab bar, and the section docks (.ab-dock) ---------- */
+@keyframes ab-float { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(2px); } }
 .ab-tabbar {
-    position: fixed; z-index: 2147483000; left: 0; right: 0; bottom: 0;
-    padding-bottom: var(--ab-safe-b);
-    background: var(--ab-bar);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    border-top: .5px solid var(--ab-sep);
-    font-family: var(--ab-font);
-    view-transition-name: ab-tabbar;
+    position: fixed; z-index: 2147483000; left: 0; right: 0; bottom: 0; display: flex; justify-content: center;
+    padding: 0 10px calc(var(--ab-safe-b) + 10px); pointer-events: none;
+    font-family: var(--ab-font); view-transition-name: ab-tabbar;
 }
-.ab-tabbar ul { list-style: none; margin: 0 auto; padding: 0; max-width: 560px; display: grid; grid-template-columns: repeat(5, 1fr); }
-.ab-tabbar a, .ab-tabbar button {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%;
-    height: var(--ab-tabbar-h); color: #8e8e93 !important; font-size: 10.5px; font-weight: 500; letter-spacing: .01em;
-    text-decoration: none !important; background: none; border: 0; cursor: pointer; font-family: inherit;
-    transition: color .15s, transform .15s var(--ab-ease); -webkit-tap-highlight-color: transparent;
+.ab-dock { display: flex; justify-content: center; margin: 10px 0 16px; font-family: var(--ab-font); }
+.ab-tabbar ul, .ab-dock ul {
+    list-style: none; margin: 0; padding: 6px; display: flex; align-items: center; gap: 4px; max-width: 100%;
+    pointer-events: auto; border-radius: 22px; border: 1px solid var(--ab-sep); background: var(--ab-bar);
+    -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.16); transition: box-shadow .3s; animation: ab-float 4s ease-in-out infinite;
 }
-.ab-tabbar a:active, .ab-tabbar button:active { transform: scale(.9); }
-.ab-tabbar svg { width: 26px; height: 26px; }
-.ab-tabbar [aria-current="page"] { color: var(--ab-accent) !important; }
-html.dark .ab-tabbar a, html.dark .ab-tabbar button { color: #98989f !important; }
-html.dark .ab-tabbar [aria-current="page"] { color: var(--ab-accent) !important; }
-/* Desktop: floating pill dock */
-@media (min-width: 900px) {
-    .ab-tabbar { left: 50%; right: auto; bottom: 16px; transform: translateX(-50%); border-radius: 22px; border: .5px solid var(--ab-sep); box-shadow: 0 10px 30px rgba(0,0,0,.14); padding: 0 8px; }
-    .ab-tabbar ul { grid-template-columns: repeat(5, 84px); }
-    .ab-tabbar a, .ab-tabbar button { height: 56px; font-size: 11px; }
-    .ab-tabbar svg { width: 24px; height: 24px; }
+.ab-tabbar ul:hover, .ab-dock ul:hover { box-shadow: 0 16px 40px rgba(0,0,0,.24); }
+.ab-tabbar li, .ab-dock li { margin: 0; padding: 0; min-width: 0; flex: 0 1 auto; }
+.ab-tabbar a, .ab-tabbar button, .ab-dock a, .ab-dock button {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    width: 64px; max-width: 100%; height: 50px; margin: 0; padding: 0 2px; border: 0; border-radius: 16px; background: none;
+    color: #6e6e73 !important; font: 500 10.5px/1.2 var(--ab-font); text-decoration: none !important; cursor: pointer;
+    transition: color .15s, background .15s, transform .22s cubic-bezier(.2, 1.6, .4, 1); -webkit-tap-highlight-color: transparent;
 }
-@media print { .ab-tabbar, .ab-nav { display: none !important; } }
+.ab-tabbar a:active, .ab-tabbar button:active, .ab-dock a:active, .ab-dock button:active { transform: scale(.94); }
+.ab-tabbar svg, .ab-dock svg { width: 24px; height: 24px; flex: none; }
+.ab-tabbar span, .ab-dock span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-tabbar [aria-current="page"], .ab-dock [aria-current="page"] { color: var(--ab-accent) !important; background: var(--ab-accent-soft); }
+html.dark .ab-tabbar a, html.dark .ab-tabbar button, html.dark .ab-dock a, html.dark .ab-dock button { color: #a5a5ac !important; }
+html.dark .ab-tabbar [aria-current="page"], html.dark .ab-dock [aria-current="page"] { color: var(--ab-accent) !important; }
+.ab-tabbar :focus-visible, .ab-dock :focus-visible { outline: 2px solid var(--ab-accent); outline-offset: 1px; }
+.ab-dock-n { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--ab-red); color: #fff; font: 700 10px/16px var(--ab-font); text-align: center; }
+.ab-dock-n:empty { display: none; }
+/* With a mouse: icons only, they lift, and the name shows above as a tooltip */
+@media (hover: hover) and (pointer: fine) {
+    .ab-tabbar a, .ab-tabbar button, .ab-dock a, .ab-dock button { width: 48px; height: 46px; }
+    .ab-tabbar a:hover, .ab-tabbar button:hover, .ab-dock a:hover, .ab-dock button:hover { transform: translateY(-2px) scale(1.1); background: var(--ab-fill); }
+    .ab-tabbar [aria-current="page"]:hover, .ab-dock [aria-current="page"]:hover { background: var(--ab-accent-soft); }
+    .ab-tabbar span, .ab-dock span {
+        position: absolute; left: 50%; bottom: calc(100% + 12px); max-width: none; transform: translateX(-50%); padding: 4px 8px; border-radius: 7px;
+        background: #1c1c1e; color: #fff; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .15s;
+    }
+    .ab-tabbar a:hover span, .ab-tabbar button:hover span, .ab-dock a:hover span, .ab-dock button:hover span,
+    .ab-tabbar :focus-visible span, .ab-dock :focus-visible span { opacity: 1; }
+    html.dark .ab-tabbar span, html.dark .ab-dock span { background: #f2f2f7; color: #000; }
+    .ab-dock { margin-top: 34px; }
+}
+@media (min-width: 900px) { .ab-tabbar { padding-bottom: 16px; } .ab-tabbar ul { gap: 8px; } }
+@media (prefers-reduced-motion: reduce) { .ab-tabbar ul, .ab-dock ul { animation: none; } }
+
+/* ---------- Expanding search in the top bar ---------- */
+.ab-nav-r { position: relative; }
+.ab-xs { flex: none; }
+.ab-xs button { display: grid; place-items: center; border: 0; padding: 0; margin: 0; cursor: pointer; color: var(--ab-label); border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+.ab-xs-open { width: 38px; height: 38px; border: 1px solid var(--ab-sep) !important; background: var(--ab-surface); transition: background .15s, transform .2s, opacity .2s; }
+.ab-xs-open:hover { background: var(--ab-surface-2); }
+.ab-xs svg { width: 19px; height: 19px; }
+.ab-xs-form {
+    position: absolute; z-index: 5; right: 0; top: 50%; width: 38px; height: 44px; margin: -22px 0 0; display: flex; align-items: center; gap: 8px; overflow: hidden;
+    padding: 0 6px 0 14px; border-radius: 99px; border: 1px solid var(--ab-sep); background: var(--ab-surface); color: var(--ab-label-2); box-shadow: 0 8px 24px rgba(0,0,0,.14);
+    opacity: 0; visibility: hidden; transition: width .38s cubic-bezier(.2, 1.15, .4, 1), opacity .18s, visibility 0s .38s;
+}
+.ab-xs.on .ab-xs-form { width: min(320px, calc(100vw - 48px)); opacity: 1; visibility: visible; transition: width .38s cubic-bezier(.2, 1.15, .4, 1), opacity .18s, visibility 0s; }
+.ab-xs.on .ab-xs-open { opacity: 0; transform: scale(0); }
+.ab-xs-form > svg { flex: none; }
+.ab-xs-form input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--ab-label); font: 400 16px/1.2 var(--ab-font); }
+.ab-xs-x { flex: none; width: 32px; height: 32px; background: none; transition: background .15s, transform .15s; }
+.ab-xs-x:hover { background: var(--ab-fill); transform: scale(1.1); }
+@media (prefers-reduced-motion: reduce) { .ab-xs-form, .ab-xs-open { transition: none !important; } }
+@media print { .ab-tabbar, .ab-dock, .ab-nav { display: none !important; } }
 
 /* ---------- Sheets ---------- */
 .ab-backdrop { position: fixed; inset: 0; z-index: 2147483001; background: rgba(0,0,0,.4); opacity: 0; transition: opacity .3s var(--ab-ease); }
@@ -469,7 +506,6 @@ body.ab select option, body.ab select optgroup, .ab-sheet select option { backgr
    ===================================================================== */
 body.ab-shell { padding-bottom: calc(var(--ab-tabbar-h) + var(--ab-safe-b) + 8px) !important; -webkit-tap-highlight-color: transparent; }
 @media (min-width: 900px) { body.ab-shell { padding-bottom: 90px !important; } }
-body.ab-shell .ab-tabbar { font-size: 10.5px; line-height: 1.2; }
 /* Shell pages keep their own theme switch, so the tab bar and sheets follow the system setting */
 @media (prefers-color-scheme: dark) {
     body.ab-shell {

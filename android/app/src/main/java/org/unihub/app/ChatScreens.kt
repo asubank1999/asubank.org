@@ -35,6 +35,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AddComment
@@ -141,7 +145,14 @@ fun ChatTab() {
         if (u == null) { Box(Modifier.padding(pad)) { SignInPrompt() }; return@Screen }
         LazyColumn(Modifier.padding(pad)) {
             item {
-                PillTabs(listOf("messages" to (tr("Messages") + if (dmUnread > 0) " ($dmUnread)" else ""), "rooms" to tr("Rooms")), section) { section = it }
+                Dock(listOf(
+                    DockItem("Messages", Icons.Filled.Send, section == "messages", dmUnread) { section = "messages" },
+                    DockItem("Rooms", Icons.Filled.Forum, section != "messages") { section = "rooms" },
+                    DockItem("New", Icons.Filled.Edit) { nav.navigate("newmessage") },
+                    DockItem("Friends", Icons.Filled.People) { nav.navigate(Routes.FRIENDS) },
+                    DockItem("Online", Icons.Filled.Public) { nav.navigate("online") },
+                    DockItem("Profile", Icons.Filled.Person) { nav.navigate("account") },
+                ))
             }
             if (section == "messages") item { DmConversations() }
             if (section != "messages") item { OnlineBox(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) }

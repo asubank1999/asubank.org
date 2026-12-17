@@ -111,6 +111,20 @@ struct RootView: View {
         app.tab = all[i + step]
     }
 
+    private func unread(_ t: AppTab) -> Int { t == .friends ? notifier.socialUnread : t == .notifications ? notices.unread : 0 }
+
+    private var dockItems: [DockItem] {
+        func item(_ t: AppTab, _ title: String, _ icon: String) -> DockItem {
+            DockItem(id: title, title: title, icon: icon, on: app.tab == t, badge: unread(t)) { tabSelection.wrappedValue = t }
+        }
+        return [item(.home, "Home", "house.fill")]
+            + middleTabs.map { t in
+                let o = TabBarPrefs.options.first { $0.tab == t }
+                return item(t, o?.name ?? "", o?.icon ?? "circle")
+            }
+            + [item(.more, "More", "ellipsis.circle.fill")]
+    }
+
     @ViewBuilder private func screen(_ t: AppTab) -> some View {
         switch t {
         case .feed: FeedTab()
@@ -135,20 +149,32 @@ struct RootView: View {
     var body: some View {
         TabView(selection: tabSelection) {
             HomeView().id(resets[.home, default: 0])
-                .tabItem { Label("Home", systemImage: "house.fill") }
+                .tabItem { if !Dock.replacesTabBar { Label("Home", systemImage: "house.fill") } }
                 .tag(AppTab.home)
             ForEach(middleTabs) { t in
                 let o = TabBarPrefs.options.first { $0.tab == t }
                 screen(t).id(resets[t, default: 0])
-                    .tabItem { Label(LocalizedStringKey(o?.name ?? ""), systemImage: o?.icon ?? "circle") }
+                    .tabItem { if !Dock.replacesTabBar { Label(LocalizedStringKey(o?.name ?? ""), systemImage: o?.icon ?? "circle") } }
                     .tag(t)
-                    .badge(t == .friends ? notifier.socialUnread : t == .notifications ? notices.unread : 0)
+                    .badge(Dock.replacesTabBar ? 0 : unread(t))
             }
             MoreView().id(resets[.more, default: 0])
-                .tabItem { Label("More", systemImage: "ellipsis.circle.fill") }
+                .tabItem { if !Dock.replacesTabBar { Label("More", systemImage: "ellipsis.circle.fill") } }
                 .tag(AppTab.more)
         }
         .background(TabSwipe(move: swipe, can: canSwipe))
+        // The floating dock lies over the system tab bar, which stays (empty and see-through) so every screen keeps its bottom space
+        .overlay {
+            if Dock.replacesTabBar {
+                GeometryReader { g in
+                    Dock(items: dockItems, height: g.safeAreaInsets.bottom > 0 ? 46 : 40)
+                        .padding(.horizontal, 12)
+                        .frame(width: g.size.width, height: g.size.height, alignment: .bottom)
+                        .offset(y: g.safeAreaInsets.bottom > 0 ? 12 : -2)
+                }
+                .ignoresSafeArea(.keyboard, edges: .bottom)
+            }
+        }
         .onChange(of: app.tab) { t in
             // Upload opens as a sheet over the tab you were on; admins find Saved under More
             if t == .upload { app.tab = lastTab; app.uploadShown = true; return }

@@ -11342,5 +11342,45 @@
  "Admins: a new Activity log with sign-ups, sign-ins, app opens and more, by day and platform": {
   "ar": "للمشرفين: سجل نشاط جديد يعرض التسجيلات والدخول وفتح التطبيق وغيرها حسب اليوم والمنصة",
   "es": "Administradores: un nuevo Registro de actividad con altas, inicios de sesión, aperturas y más, por día y plataforma"
+ },
+ "New": {
+  "ar": "جديد",
+  "es": "Nuevo"
+ },
+ "Online": {
+  "ar": "متصلون",
+  "es": "En línea"
+ },
+ "Quick": {
+  "ar": "سريع",
+  "es": "Rápida"
+ },
+ "Structured": {
+  "ar": "منظّم",
+  "es": "Formal"
+ },
+ "Latest": {
+  "ar": "الأحدث",
+  "es": "Recientes"
+ },
+ "YouTube": {
+  "ar": "YouTube",
+  "es": "YouTube"
+ },
+ "A new floating dock replaces the tab bar": {
+  "ar": "شريط عائم جديد بدل شريط التبويبات",
+  "es": "Una barra flotante nueva sustituye a la barra de pestañas"
+ },
+ "Chat has its own dock: messages, rooms, new message, friends, who's online and your profile": {
+  "ar": "للدردشة شريطها الخاص: الرسائل والغرف ورسالة جديدة والأصدقاء والمتصلون وملفك الشخصي",
+  "es": "El chat tiene su propia barra: mensajes, salas, mensaje nuevo, amigos, en línea y tu perfil"
+ },
+ "Upload has a dock too: quick, structured, YouTube, latest files and submissions": {
+  "ar": "وللرفع شريط أيضاً: سريع ومنظّم وYouTube وأحدث الملفات والتسليمات",
+  "es": "Subir también tiene barra: rápida, formal, YouTube, archivos recientes y entregas"
+ },
+ "The calendar card on Home shows the nearest date first": {
+  "ar": "بطاقة التقويم في الرئيسية تعرض أقرب موعد أولاً",
+  "es": "La tarjeta del calendario en Inicio muestra primero la fecha más cercana"
  }
 }

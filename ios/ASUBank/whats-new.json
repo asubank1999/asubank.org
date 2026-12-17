@@ -1,5 +1,14 @@
 [
  {
+  "version": "1.23.0",
+  "changes": [
+   "A new floating dock replaces the tab bar",
+   "Chat has its own dock: messages, rooms, new message, friends, who's online and your profile",
+   "Upload has a dock too: quick, structured, YouTube, latest files and submissions",
+   "The calendar card on Home shows the nearest date first"
+  ]
+ },
+ {
   "version": "1.22.0",
   "changes": [
    "Chats, stories and the Feed load faster, and slow connections retry by themselves",

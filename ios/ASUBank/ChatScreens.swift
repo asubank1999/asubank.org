@@ -8,6 +8,9 @@ struct ChatTab: View {
     @State private var editingRoom: ChatRoom?
     @State private var addingRoom = false
     @State private var section = "messages"
+    @State private var writing = false
+    @State private var onlineShown = false
+    @State private var accountShown = false
     @StateObject private var dms = DMListModel()
 
     var body: some View {
@@ -26,6 +29,9 @@ struct ChatTab: View {
             .push(isPresented: Binding(get: { openRoom != nil }, set: { if !$0 { openRoom = nil } })) {
                 if let r = openRoom { ChatRoomView(room: r) }
             }
+            .push(isPresented: $writing) { NewMessageScreen() }
+            .sheet(isPresented: $onlineShown) { OnlineSheet() }
+            .sheet(isPresented: $accountShown) { ABStack { AccountScreen().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { accountShown = false } } } } }
             .sheet(isPresented: $addingRoom) { RoomEditor(room: nil) }
             .sheet(item: $editingRoom) { RoomEditor(room: $0) }
         }
@@ -60,13 +66,20 @@ struct ChatTab: View {
                 }
                 .padding(.vertical, 2)
             }
-            Picker("Show", selection: $section) {
-                Text(dms.unread > 0 ? "\(L("Messages")) (\(dms.unread))" : L("Messages")).tag("messages")
-                Text("Rooms").tag("rooms")
+            Section {
+                Dock(items: [
+                    DockItem(id: "messages", title: "Messages", icon: "paperplane.fill", on: section == "messages", badge: dms.unread) { section = "messages"; Haptics.tap() },
+                    DockItem(id: "rooms", title: "Rooms", icon: "bubble.left.and.bubble.right.fill", on: section == "rooms") { section = "rooms"; Haptics.tap() },
+                    DockItem(id: "new", title: "New", icon: "square.and.pencil") { writing = true },
+                    DockItem(id: "friends", title: "Friends", icon: "person.2.fill") { app.overlayTab = .friends },
+                    DockItem(id: "online", title: "Online", icon: "dot.radiowaves.left.and.right") { onlineShown = true },
+                    DockItem(id: "profile", title: "Profile", icon: "person.crop.circle.fill") { accountShown = true }
+                ])
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
-            .pickerStyle(.segmented)
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
             if section == "messages" {
                 DMConversationRows(model: dms)
             } else {

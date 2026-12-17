@@ -299,6 +299,9 @@ struct UploadView: View {
     @State private var showScanner = false
     @State private var showPhotos = false
     @State private var rulesOpen = false
+    @State private var videoOpen = false
+    @State private var latestOpen = false
+    @State private var boardOpen = false
 
     private let kinds = ["Final", "Midterm", "Quiz", "Summary", "Notes", "Slides", "Test bank", "Assignment"]
     private var years: [String] {
@@ -314,12 +317,15 @@ struct UploadView: View {
                     .listRowBackground(Color.clear)
 
                 Section {
-                    Picker("Upload type", selection: $q.structured) {
-                        Text("Quick upload").tag(false)
-                        Text("Structured submission").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .disabled(q.busy)
+                    Dock(items: [
+                        DockItem(id: "quick", title: "Quick", icon: "square.and.arrow.up.fill", on: !q.structured) { if !q.busy { q.structured = false; Haptics.tap() } },
+                        DockItem(id: "structured", title: "Structured", icon: "doc.text.fill", on: q.structured) { if !q.busy { q.structured = true; Haptics.tap() } },
+                        DockItem(id: "video", title: "YouTube", icon: "play.rectangle.fill") { videoOpen = true },
+                        DockItem(id: "latest", title: "Latest", icon: "sparkles") { latestOpen = true },
+                        DockItem(id: "board", title: "Submissions", icon: "tray.full.fill") { boardOpen = true }
+                    ])
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 4)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                 } footer: {
@@ -448,6 +454,9 @@ struct UploadView: View {
             .sheet(isPresented: $showPhotos) {
                 PhotoPicker { showPhotos = false }.ignoresSafeArea()
             }
+            .push(isPresented: $videoOpen) { ShareVideoScreen() }
+            .push(isPresented: $latestOpen) { LatestScreen() }
+            .push(isPresented: $boardOpen) { SubmissionsScreen() }
             .abDestinations()
             .onAppear {
                 if let s = UploadMode.next { q.structured = s; UploadMode.next = nil }

@@ -14,8 +14,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="UniHub">
     <script>try{var d=localStorage.getItem('darkMode');if(d==='enabled'||(d===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
-    <link rel="stylesheet" href="/assets/app/app.css?v=5">
-    <script src="/assets/app/app.js?v=6" defer></script>
+    <link rel="stylesheet" href="/assets/app/app.css?v=6">
+    <script src="/assets/app/app.js?v=7" defer></script>
     <style>
         .up-grid { display: grid; gap: 0 28px; }
         @media (min-width: 960px) { .up-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
@@ -60,6 +60,8 @@
             <h1 class="ab-large">Upload</h1>
             <p class="ab-sub">Share past exams, summaries, slides and notes. Every file helps someone pass. <span lang="ar" dir="rtl">شارك ملفاتك مع الطلاب</span></p>
         </div>
+
+        <div class="web-only" data-ab-dock="upload"></div>
 
         <div class="up-grid">
             <div>

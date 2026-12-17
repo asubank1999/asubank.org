@@ -21,6 +21,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudUpload
@@ -344,12 +347,16 @@ fun UploadScreen() {
         LazyColumn(Modifier.padding(pad)) {
             item { Group { ListRow("Share a YouTube video", icon = Icons.Filled.PlayCircle) { shareNav.navigate("shareVideo") } } }
             item {
+                Dock(listOf(
+                    DockItem("Quick", Icons.Filled.CloudUpload, !q.structured) { if (!busy) q.structured = false },
+                    DockItem("Structured", Icons.Filled.Description, q.structured) { if (!busy) q.structured = true },
+                    DockItem("YouTube", Icons.Filled.PlayCircle) { shareNav.navigate("shareVideo") },
+                    DockItem("Latest", Icons.Filled.AutoAwesome) { shareNav.openPage("/guides/latest", "Latest uploads") },
+                    DockItem("Submissions", Icons.Filled.Inbox) { shareNav.navigate("submissions") },
+                ))
+            }
+            item {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        listOf("Quick upload", "Structured submission").forEachIndexed { i, l ->
-                            SegmentedButton(selected = q.structured == (i == 1), onClick = { if (!busy) q.structured = i == 1 }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(l, maxLines = 1) }
-                        }
-                    }
                     Text(
                         if (q.structured) "For formal files: a subject, type, year and title are needed, and only PDF, Word, PowerPoint and photos are taken." else "Any file, details optional. It shows in Latest uploads at once.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,

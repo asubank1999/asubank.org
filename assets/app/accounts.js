@@ -707,12 +707,27 @@
         if (chip && user && user.avatar) chip.src = user.avatar;
     }
 
+    // The dock over the chat list and the account page (website only; the apps have their own)
+    function socialDock(on) {
+        if (!window.AB || !AB.dock) return null;
+        var d = AB.dock([
+            { icon: 'chat', label: 'Messages', href: '/chat/#@messages', on: on === 'messages' },
+            { icon: 'grid', label: 'Rooms', href: '/chat/#@rooms', on: on === 'rooms' },
+            { icon: 'pen', label: 'New', onclick: newMessage },
+            { icon: 'people', label: 'Friends', onclick: function () { friendsSheet(function () {}); } },
+            { icon: 'eye', label: 'Online', onclick: showOnline },
+            { icon: 'user', label: 'Profile', href: '/account/', on: on === 'profile' }], 'Chat and people');
+        d.setUnread = function (n) { d.querySelector('a').setBadge(n); };
+        return d;
+    }
+
     // ---- /account/
     function accountView() {
         if (!token || !user) return needSignIn('Account', 'Sign in to chat with other students. Your account works on the website and in the apps.', accountView);
         clear();
         var u = user;
         var err = errBox();
+        var dock = socialDock('profile'); if (dock) root.appendChild(dock);
         // The profile, like the apps: cover, photo (tap it to edit), name. Everything else is edited in one sheet.
         var face = h('button', { type: 'button', class: 'acc-face', 'aria-label': 'Edit profile', onclick: function () { editProfile(); } },
             avatar(nameOf(u), u.color, 96, isAdmin(), u.avatar, true), h('span', { class: 'acc-face-pen', 'aria-hidden': 'true', text: '✎' }));
@@ -788,12 +803,8 @@
         var dmMode = room !== '@rooms';
         clear();
         root.appendChild(h('div', { class: 'acc-intro' }, h('h1', { class: 'ab-large', text: 'Chat' })));
-        var tabs = h('div', { class: 'acc-pills', role: 'tablist' });
-        var msgTab = h('button', { type: 'button', role: 'tab', class: dmMode ? 'on' : '', 'aria-selected': dmMode ? 'true' : 'false', text: 'Messages', onclick: function () { location.hash = ''; } });
-        tabs.appendChild(msgTab);
-        tabs.appendChild(h('button', { type: 'button', role: 'tab', class: dmMode ? '' : 'on', 'aria-selected': dmMode ? 'false' : 'true', text: 'Rooms', onclick: function () { location.hash = '@rooms'; } }));
-        root.appendChild(tabs);
-        call('dmList').then(function (r) { cachePut('dms', r); if (r.unread) msgTab.textContent = 'Messages (' + r.unread + ')'; if (dmMode) drawDms(r); })
+        var dock = socialDock(dmMode ? 'messages' : 'rooms'); if (dock) root.appendChild(dock);
+        call('dmList').then(function (r) { cachePut('dms', r); if (dock) dock.setUnread(r.unread); if (dmMode) drawDms(r); })
             .catch(function (e) { if (dmMode) { dmBox.textContent = e.message; } });
         var dmBox = h('div', null, skel('row', 5));
         function drawDms(r) {

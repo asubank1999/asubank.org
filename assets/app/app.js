@@ -99,6 +99,8 @@
         trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
         filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
         people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+        pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+        user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
         doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>'
     };
     AB.icon = function (name, cls) {
@@ -488,6 +490,53 @@
     ];
     function cleanPath() { return location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1'); }
     AB.path = cleanPath;
+    /* A floating dock (icons that lift, names as tooltips): AB.dock([{ icon, label, href | onclick, on, badge }], 'Label') */
+    AB.dock = function (items, label) {
+        var nav = doc.createElement('nav'); nav.className = 'ab-dock'; nav.setAttribute('aria-label', label || 'Shortcuts');
+        var ul = doc.createElement('ul'); nav.appendChild(ul);
+        items.filter(Boolean).forEach(function (i) {
+            var li = doc.createElement('li'), b = doc.createElement(i.href ? 'a' : 'button');
+            if (i.href) b.href = i.href; else b.type = 'button';
+            if (i.onclick) b.addEventListener('click', i.onclick);
+            if (i.on) b.setAttribute('aria-current', 'page');
+            b.innerHTML = AB.icon(i.icon);
+            var t = doc.createElement('span'); t.textContent = i.label; b.appendChild(t);
+            var n = doc.createElement('i'); n.className = 'ab-dock-n'; b.appendChild(n);
+            b.setBadge = function (c) { n.textContent = c ? String(c) : ''; b.setAttribute('aria-label', i.label + (c ? ' (' + c + ')' : '')); };
+            b.setBadge(i.badge);
+            li.appendChild(b); ul.appendChild(li);
+        });
+        return nav;
+    };
+    function uploadDock() {
+        var box = doc.querySelector('[data-ab-dock="upload"]'); if (!box) return;
+        var p = cleanPath();
+        function it(href, label, icon) { return { href: href, label: label, icon: icon, on: href === p }; }
+        box.appendChild(AB.dock([it('/upload/uploadmethod', 'All ways', 'grid'), it('/upload/gupload', 'Quick', 'upload'), it('/upload/dupload', 'Formal', 'doc'),
+            it('/upload/uploadmethod#ytSection', 'YouTube', 'video'), it('/guides/new-uploads', 'New files', 'sparkle'), it('/upload/student_submissions_board', 'Board', 'inbox')], 'Upload'));
+    }
+    /* Search button in the top bar that opens into a search box */
+    function searchDock() {
+        var r = doc.querySelector('.ab-nav .ab-nav-r');
+        if (!r || cleanPath() === '/guides/search' || r.querySelector('.ab-xs')) return;
+        var box = doc.createElement('div'); box.className = 'ab-xs';
+        box.innerHTML = '<button type="button" class="ab-xs-open" aria-label="Search files" aria-expanded="false">' + AB.icon('search') + '</button>' +
+            '<form class="ab-xs-form" action="/guides/search" role="search">' + AB.icon('search') +
+            '<input type="text" name="q" dir="auto" autocomplete="off" enterkeyhint="search" placeholder="Search files..." aria-label="Search files" tabindex="-1">' +
+            '<button type="button" class="ab-xs-x" aria-label="Close search" tabindex="-1">' + AB.icon('x') + '</button></form>';
+        var open = box.querySelector('.ab-xs-open'), form = box.querySelector('form'), input = form.querySelector('input'), x = form.querySelector('.ab-xs-x');
+        function set(on) {
+            box.classList.toggle('on', on); open.setAttribute('aria-expanded', String(on));
+            input.tabIndex = x.tabIndex = on ? 0 : -1;
+            if (on) input.focus(); else { input.value = ''; if (form.contains(doc.activeElement)) open.focus(); }
+        }
+        open.addEventListener('click', function () { set(true); });
+        x.addEventListener('click', function () { set(false); });
+        form.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+        form.addEventListener('submit', function (e) { if (!input.value.trim()) { e.preventDefault(); input.focus(); } });
+        doc.addEventListener('pointerdown', function (e) { if (box.classList.contains('on') && !input.value && !box.contains(e.target)) set(false); });
+        r.appendChild(box);
+    }
     function buildTabbar() {
         if (doc.querySelector('.ab-tabbar') || root.hasAttribute('data-ab-notab')) return;
         var p = cleanPath();
@@ -684,8 +733,8 @@
         if (doc.body.classList.contains('ab')) AB.applyTheme(); else doc.body.classList.add('ab-shell');
         // hand-written NEW badges carry data-added too
         doc.querySelectorAll('[data-added].new, [data-added].new-badge, .tag.new[data-added]').forEach(function (b) { if (!AB.isNew(b.getAttribute('data-added'))) b.remove(); });
-        buildTabbar();
-        navBar();
+        buildTabbar(); uploadDock();
+        navBar(); searchDock();
         AB.enhance();
         doc.querySelectorAll('ul[data-ab-filter]').forEach(function (ul) { if (ul.hasAttribute('data-ab-legacy')) AB.adoptLegacy(ul); AB.listFilter(ul); });
         prefetch();

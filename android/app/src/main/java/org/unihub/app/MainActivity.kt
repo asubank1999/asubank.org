@@ -59,9 +59,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
@@ -285,26 +282,13 @@ fun App(startTab: String?, incoming: MutableStateFlow<String?>, startScreen: Str
             containerColor = MaterialTheme.colorScheme.background,
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    barTabs.forEach { t ->
-                        val selected = lastTab == t.route
-                        NavigationBarItem(
-                            selected = selected,
-                            // the tab you are already on goes back to its first screen
-                            onClick = {
-                                if (lastTab == t.route) { if (!nav.popBackStack(t.route, false)) nav.openTab(t.route) }
-                                else { lastTab = t.route; nav.openTab(t.route) }
-                            },
-                            icon = {
-                                if (t.route == Routes.NOTIFICATIONS && noticeUnread > 0) BadgedBox(badge = { androidx.compose.material3.Badge { Text("$noticeUnread") } }) { Icon(t.icon, null) }
-                                else if (t.route == Routes.FRIENDS && socialUnread > 0) BadgedBox(badge = { androidx.compose.material3.Badge { Text("$socialUnread") } }) { Icon(t.icon, null) }
-                                else Icon(t.icon, null)
-                            },
-                            label = { Text(tr(t.label), maxLines = 1, softWrap = false) },
-                            colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primaryContainer),
-                        )
+                Dock(barTabs.map { t ->
+                    DockItem(t.label, t.icon, lastTab == t.route, if (t.route == Routes.NOTIFICATIONS) noticeUnread else if (t.route == Routes.FRIENDS) socialUnread else 0) {
+                        // the tab you are already on goes back to its first screen
+                        if (lastTab == t.route) { if (!nav.popBackStack(t.route, false)) nav.openTab(t.route) }
+                        else { lastTab = t.route; nav.openTab(t.route) }
                     }
-                }
+                }, Modifier.navigationBarsPadding())
             },
         ) { pad ->
             val tabRoutes = remember { allTabs.map { it.route }.toSet() + Routes.UPLOAD }

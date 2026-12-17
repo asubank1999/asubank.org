@@ -207,7 +207,9 @@ enum AppTheme {
         UINavigationBar.appearance().standardAppearance = nav
         UINavigationBar.appearance().compactAppearance = nav
         if tint != nil { UINavigationBar.appearance().scrollEdgeAppearance = nav } else { UINavigationBar.appearance().scrollEdgeAppearance = nil }
+        // phones have the floating dock instead, so the system bar is see-through
+        if Dock.replacesTabBar { tab.configureWithTransparentBackground(); tab.backgroundColor = .clear; tab.shadowColor = .clear }
         UITabBar.appearance().standardAppearance = tab
-        UITabBar.appearance().scrollEdgeAppearance = tint != nil ? tab : nil
+        UITabBar.appearance().scrollEdgeAppearance = tint != nil || Dock.replacesTabBar ? tab : nil
     }
 }

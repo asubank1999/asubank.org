@@ -19,7 +19,9 @@ struct TabSwipe: UIViewRepresentable {
         return v
     }
 
-    func updateUIView(_ uiView: Probe, context: Context) { context.coordinator.move = move; context.coordinator.can = can }
+    func updateUIView(_ uiView: Probe, context: Context) { context.coordinator.move = move; context.coordinator.can = can
+        DispatchQueue.main.async { context.coordinator.quietBar() }
+    }
 
     static func dismantleUIView(_ uiView: Probe, coordinator: Coordinator) { coordinator.detach() }
 
@@ -72,6 +74,13 @@ struct TabSwipe: UIViewRepresentable {
                 return nil
             }
             return find(window?.rootViewController)
+        }
+
+        /// The dock replaces the tab bar on iPhone: the empty system bar takes no taps and VoiceOver skips it
+        func quietBar() {
+            guard Dock.replacesTabBar, let bar = tabs()?.tabBar else { return }
+            bar.isUserInteractionEnabled = false
+            bar.accessibilityElementsHidden = true
         }
 
         private func step(_ dx: CGFloat) -> Int {

@@ -1,9 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ExternalLink, FlaskConical, Loader2, MessageSquareWarning, Search } from "lucide-react";
+import { ArrowLeft, ExternalLink, FlaskConical, Home, Loader2, MessageCircle, MessageSquareWarning, Newspaper, Search, Upload, User } from "lucide-react";
 import { PromptInput } from "@/components/ui/ai-chat-input";
+import { Dock } from "@/components/ui/dock-two";
+import { ExpandingSearchDock } from "@/components/ui/expanding-search-dock-shadcnui";
 import { loadLibrary, search, SCOPES, MODES, type Library, type Hit } from "@/lib/library";
 
 type Turn = { q: string; scope: string; mode: string; hits: Hit[]; total: number };
+
+const go = (path: string) => () => window.location.assign(path);
+const DOCK = [
+  { icon: Home, label: "Home", onClick: go("/") },
+  { icon: Newspaper, label: "Feed", onClick: go("/feed/") },
+  { icon: MessageCircle, label: "Chat", onClick: go("/chat/") },
+  { icon: Upload, label: "Upload", onClick: go("/upload/uploadmethod") },
+  { icon: User, label: "Profile", onClick: go("/account/") },
+];
 
 export default function App() {
   const [lib, setLib] = useState<Library | null>(null);
@@ -35,12 +46,15 @@ export default function App() {
         <a href="/" className="flex items-center gap-1.5 rounded-full bg-card/80 px-3 py-1.5 text-xs font-semibold text-foreground/80 shadow-sm backdrop-blur hover:bg-card">
           <ArrowLeft className="size-3.5" /> asubank.org
         </a>
-        <span className="flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-sm">
-          <FlaskConical className="size-3.5" /> BETA
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground shadow-sm">
+            <FlaskConical className="size-3.5" /> BETA
+          </span>
+          <ExpandingSearchDock placeholder="Search files..." onSearch={(q) => window.location.assign(`/guides/search?q=${encodeURIComponent(q)}`)} />
+        </div>
       </header>
 
-      <main className="mx-auto flex max-w-3xl flex-col items-center px-4 pb-24 pt-14">
+      <main className="mx-auto flex max-w-3xl flex-col items-center px-4 pb-32 pt-14">
         <h1 className="text-center text-3xl font-extrabold tracking-tight text-[#2a1a10] sm:text-4xl">
           Ask the UniHub library
         </h1>
@@ -110,6 +124,7 @@ export default function App() {
           </a>
         </div>
       </main>
+      <Dock items={DOCK} className="pointer-events-none fixed inset-x-0 bottom-2 z-20 h-20" />
     </div>
   );
 }

@@ -168,6 +168,7 @@
 "A free, student-run project" = "A free, student-run project";
 "A line about you (optional)" = "A line about you (optional)";
 "A neater owner star on profile photos" = "A neater owner star on profile photos";
+"A new floating dock replaces the tab bar" = "A new floating dock replaces the tab bar";
 "A new look for posting a video story, with your video playing while you edit" = "A new look for posting a video story, with your video playing while you edit";
 "A new look for the chat" = "A new look for the chat";
 "A new story screen with more fonts, text effects, colors, gradient backgrounds and moving text" = "A new story screen with more fonts, text effects, colors, gradient backgrounds and moving text";
@@ -506,6 +507,7 @@
 "Chapter 4: PDF 1" = "Chapter 4: PDF 1";
 "Chapter 4: PDF 2" = "Chapter 4: PDF 2";
 "Chat" = "Chat";
+"Chat has its own dock: messages, rooms, new message, friends, who's online and your profile" = "Chat has its own dock: messages, rooms, new message, friends, who's online and your profile";
 "Chat messages" = "Chat messages";
 "Chat moderation" = "Chat moderation";
 "Chat rooms" = "Chat rooms";
@@ -1217,6 +1219,7 @@
 "Last updated November 2026." = "Last updated November 2026.";
 "Last updated: September 10, 2026" = "Last updated: September 10, 2026";
 "Later" = "Later";
+"Latest" = "Latest";
 "Latest Materials" = "Latest Materials";
 "Latest study materials and resources." = "Latest study materials and resources.";
 "Latest uploads" = "Latest uploads";
@@ -1376,6 +1379,7 @@
 "Neon" = "Neon";
 "Network error. Check your connection and try again." = "Network error. Check your connection and try again.";
 "Never miss a lecture" = "Never miss a lecture";
+"New" = "New";
 "New %d" = "New %d";
 "New %lld" = "New %lld";
 "New %@" = "New %@";
@@ -1531,6 +1535,7 @@
 "On the website" = "On the website";
 "One quick thing" = "One quick thing";
 "One-on-one help" = "One-on-one help";
+"Online" = "Online";
 "Online (Zoom/Teams)" = "Online (Zoom/Teams)";
 "Online now" = "Online now";
 "Online · %d" = "Online · %d";
@@ -1744,6 +1749,7 @@
 "Questions about donating." = "Questions about donating.";
 "Questions before you pay." = "Questions before you pay.";
 "Questions, broken links, takedown requests or ideas — we usually reply within a day." = "Questions, broken links, takedown requests or ideas — we usually reply within a day.";
+"Quick" = "Quick";
 "Quick answers about UniHub." = "Quick answers about UniHub.";
 "Quick links" = "Quick links";
 "Quick questions" = "Quick questions";
@@ -2092,6 +2098,7 @@
 "Streak" = "Streak";
 "Streak, daily goal and minutes per subject" = "Streak, daily goal and minutes per subject";
 "Strong and steady" = "Strong and steady";
+"Structured" = "Structured";
 "Structured submission" = "Structured submission";
 "Structured submissions take PDF, Word, PowerPoint and photos only." = "Structured submissions take PDF, Word, PowerPoint and photos only.";
 "Stuck on something? Ask other students" = "Stuck on something? Ask other students";
@@ -2245,6 +2252,7 @@
 "The app restarts so the new colors load cleanly." = "The app restarts so the new colors load cleanly.";
 "The apps have no analytics. The website uses Google Analytics to count visits." = "The apps have no analytics. The website uses Google Analytics to count visits.";
 "The calendar card on Home counts down live and shows the next week too" = "The calendar card on Home counts down live and shows the next week too";
+"The calendar card on Home shows the nearest date first" = "The calendar card on Home shows the nearest date first";
 "The camera button offers Camera, Photos and videos, Voice story and Text story" = "The camera button offers Camera, Photos and videos, Voice story and Text story";
 "The camera is off" = "The camera is off";
 "The end time must be after the start time." = "The end time must be after the start time.";
@@ -2444,6 +2452,7 @@
 "Upload failed. Please try again." = "Upload failed. Please try again.";
 "Upload failed: %@" = "Upload failed: %@";
 "Upload files" = "Upload files";
+"Upload has a dock too: quick, structured, YouTube, latest files and submissions" = "Upload has a dock too: quick, structured, YouTube, latest files and submissions";
 "Upload is rebuilt as a native screen with no limit on file size or number of files; a dropped connection picks up where it stopped" = "Upload is rebuilt as a native screen with no limit on file size or number of files; a dropped connection picks up where it stopped";
 "Upload it for others" = "Upload it for others";
 "Upload materials, help sort them, or report broken links. Email us and join the team." = "Upload materials, help sort them, or report broken links. Email us and join the team.";
@@ -2658,6 +2667,7 @@
 "You're browsing as a guest" = "You're browsing as a guest";
 "You're sending this as @%@." = "You're sending this as @%@.";
 "You're welcome" = "You're welcome";
+"YouTube" = "YouTube";
 "YouTube link" = "YouTube link";
 "Your Edugate | Quizzes, course materials, and assignment submissions" = "Your Edugate | Quizzes, course materials, and assignment submissions";
 "Your Privacy Matters" = "Your Privacy Matters";
