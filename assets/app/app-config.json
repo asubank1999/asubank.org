@@ -1,15 +1,15 @@
 {
   "share": "https://asubank.org/",
   "ios": {
-    "latest": "1.22.0",
+    "latest": "1.23.0",
     "minimum": "1.0.0",
-    "store": "https://github.com/asubank1999/asubank.org/releases/tag/android-v1.22.0",
-    "notes": "Faster chats, stories and Feed, tabs that slide with your finger, voice stories, a camera menu, faster video import, a live calendar countdown and an Activity log for admins."
+    "store": "https://github.com/asubank1999/asubank.org/releases/tag/android-v1.23.0",
+    "notes": "A floating dock instead of the tab bar, docks in Chat and Upload, and a calendar card that shows the nearest date first."
   },
   "android": {
-    "latest": "1.22.0",
+    "latest": "1.23.0",
     "minimum": "1.0.0",
-    "notes": "Faster chats, stories and Feed, tabs that slide with your finger, voice stories, a camera menu, faster video import, a live calendar countdown and an Activity log for admins."
+    "notes": "A floating dock instead of the tab bar, docks in Chat and Upload, and a calendar card that shows the nearest date first."
   },
   "donate": true
 }
