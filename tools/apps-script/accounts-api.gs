@@ -19,7 +19,7 @@
 var ADMINS = ['alan144', 'necro144@yahoo.com', '202120132'];
 var OWNER_EMAIL = 'necro144@yahoo.com';
 var UPLOAD_FOLDER_ID = '1ubxr47KfFwm7ocn0ikCpJLp79-dxe8aB';
-var SCHEMA = 15;
+var SCHEMA = 16;
 /** The rooms the Rooms sheet starts with; after that admins manage rooms from the apps */
 var DEFAULT_ROOMS = [
   { id: 'general', name: 'General', emoji: '💬', about: 'Say hi, ask anything about ASU' },
@@ -66,7 +66,7 @@ var ONLINE_MS = 3 * 60000;
 
 var SHEETS = {
   Users: ['id', 'username', 'email', 'uniId', 'displayName', 'salt', 'hash', 'role', 'banned', 'banReason', 'created', 'lastSeen', 'color', 'mustReset',
-          'avatar', 'phone', 'showPhone', 'bio', 'badges', 'major', 'college', 'blocked', 'year', 'interests', 'cover', 'gender', 'showGender'],
+          'avatar', 'phone', 'showPhone', 'bio', 'badges', 'major', 'college', 'blocked', 'year', 'interests', 'cover', 'gender', 'showGender', 'page'],
   Sessions: ['token', 'userId', 'created', 'lastUsed', 'platform'],
   Messages: ['id', 'room', 'userId', 'username', 'displayName', 'role', 'text', 'created', 'deleted', 'replyTo', 'color', 'edited', 'fileId', 'fileName', 'fileType', 'fileSize', 'duration', 'expires', 'reactions'],
   Rooms: ['id', 'name', 'emoji', 'about', 'adminOnly', 'locked', 'archived', 'pinned', 'order', 'created'],
@@ -386,9 +386,49 @@ function publicUser(u, full) {
     o.banned = truthy(u.banned); o.banReason = u.banReason || '';
     o.created = u.created; o.mustReset = truthy(u.mustReset);
     o.blocked = blockedIds(u);
+    o.page = pageOf(u);
   }
   return o;
 }
+
+/** What a person chose for their profile page (/@username): links, colours, a status, pinned posts, and whether guests may open it */
+var PAGE_THEMES = ['maroon', 'ocean', 'sunset', 'forest', 'grape', 'gold', 'rose', 'night'];
+function pageOf(u) {
+  var p = {};
+  try { p = JSON.parse(String(u.page || '{}')) || {}; } catch (e) {}
+  return { links: Array.isArray(p.links) ? p.links : [], theme: PAGE_THEMES.indexOf(p.theme) >= 0 ? p.theme : 'maroon', mood: String(p.mood || ''),
+           pins: Array.isArray(p.pins) ? p.pins : [], open: p.open === true };
+}
+/** Keeps the old value of anything the request leaves out */
+function cleanPage(b, u) {
+  var p = pageOf(u);
+  if (Array.isArray(b.links)) {
+    p.links = b.links.slice(0, 4).map(function (l) {
+      var url = String((l && l.url) || '').trim(), title = String((l && l.title) || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+      if (url.length > 200 || !/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+([\/?#][^\s"'<>\\]*)?$/i.test(url)) fail('Links start with https:// and have no spaces.');
+      assertClean(title);
+      return { url: url, title: title };
+    });
+  }
+  if (b.theme !== undefined && PAGE_THEMES.indexOf(b.theme) >= 0) p.theme = b.theme;
+  if (b.mood !== undefined) { assertClean(b.mood); p.mood = String(b.mood).replace(/\s+/g, ' ').trim().slice(0, 40); }
+  if (b.open !== undefined) p.open = b.open === true;
+  if (Array.isArray(b.pins)) {
+    var mine = {};
+    rows('Posts').forEach(function (x) { if (x.userId === u.id && !truthy(x.deleted)) mine[x.id] = true; });
+    p.pins = b.pins.map(String).filter(function (id) { return mine[id]; }).slice(0, 3);
+  }
+  return p;
+}
+
+/** By username only: a lookup by email or university ID would tell strangers who owns them */
+function userByName(name) {
+  var k = norm(name).replace(/^@/, '');
+  return (k && rows('Users').filter(function (u) { return norm(u.username) === k; })[0]) || null;
+}
+
+/** Likes on all of someone's posts this viewer may see */
+function likesOn(posts) { return posts.reduce(function (n, p) { return n + (p.likes || 0); }, 0); }
 
 function findUser(login) {
   var k = norm(login);
@@ -1360,6 +1400,7 @@ var ACTIONS = {
                  year: b.year === undefined ? (u.year || '') : String(b.year).trim().slice(0, 30),
                  interests: b.interests === undefined ? (u.interests || '') : String(b.interests).trim().slice(0, 160),
                  gender: gender, showGender: !!gender && (b.showGender === undefined ? truthy(u.showGender) : !!b.showGender) };
+      if (b.page && typeof b.page === 'object') { ch.page = JSON.stringify(cleanPage(b.page, u)); u.page = ch.page; }
       update('Users', u._row, ch);
       forgetUser(u.id);
       u.displayName = ch.displayName; u.email = email; u.uniId = uniId; u.phone = phone; u.showPhone = ch.showPhone; u.bio = ch.bio; u.major = ch.major; u.college = ch.college; u.year = ch.year; u.interests = ch.interests; u.gender = ch.gender; u.showGender = ch.showGender;
@@ -1414,14 +1455,18 @@ var ACTIONS = {
   /** Someone's public profile (admins also see the private fields) */
   profile: function (b) {
     var s = auth(b);
-    var u = userById(String(b.userId || ''));
+    var u = b.username ? userByName(b.username) : userById(String(b.userId || ''));
     if (!u) fail('User not found.');
     var o = { ok: true, user: publicUser(u, s.role === 'admin' || s.id === u.id) };
+    o.user.page = pageOf(u);
     if (truthy(b.social)) {
       var fr = rows('Friends');
       o.friendship = u.id === s.id ? 'self' : relation(fr.filter(function (f) { return (f.from === s.id && f.to === u.id) || (f.to === s.id && f.from === u.id); })[0], s.id);
       o.friendCount = fr.filter(function (f) { return f.status === 'accepted' && (f.from === u.id || f.to === u.id); }).length;
-      o.posts = publicPosts(s, function (p) { return p.userId === u.id; }, 20);
+      var seen = publicPosts(s, function (p) { return p.userId === u.id; }, 1000);
+      o.likeCount = likesOn(seen);
+      var pins = o.user.page.pins;
+      o.posts = truthy(b.full) ? seen.filter(function (p, i) { return i < 60 || pins.indexOf(p.id) >= 0; }) : seen.slice(0, 20);
       o.postCount = rows('Posts').filter(function (p) { return p.userId === u.id && !truthy(p.deleted); }).length;
       o.messageCount = rows('Messages').filter(function (m) { return m.userId === u.id && !truthy(m.deleted); }).length;
       o.canMessage = dmAllowed(s, u);
@@ -2268,21 +2313,27 @@ var ACTIONS = {
 
   /** A profile for visitors without an account: only for people who shared something with everyone, and only their name, photo, badges and public posts */
   publicProfile: function (b) {
-    var id = String(b.userId || ''), map = usersById(), u = map[id];
+    var u = b.username ? userByName(b.username) : userById(String(b.userId || '')), id = u ? u.id : '';
     var hidden = 'Sign in to see this profile.';
     if (!u || truthy(u.banned)) fail(hidden);
     var counts = {};
     rows('Comments').forEach(function (x) { if (!truthy(x.deleted)) counts[x.postId] = (counts[x.postId] || 0) + 1; });
-    var posts = rows('Posts').filter(function (p) { return p.userId === id && p.audience === 'public' && !truthy(p.deleted) && alive(p); }).reverse().slice(0, 25).map(function (p) {
+    var posts = rows('Posts').filter(function (p) { return p.userId === id && p.audience === 'public' && !truthy(p.deleted) && alive(p); }).reverse().slice(0, truthy(b.full) ? 60 : 25).map(function (p) {
       return postExtras(p, { id: p.id, text: String(p.text), image: String(p.image || ''), audience: 'public', comments: counts[p.id] || 0, created: p.created,
                likes: String(p.likes || '').split(',').filter(String).length, liked: false, user: guestUser(u) });
     });
-    if (!posts.length) {
+    var page = pageOf(u);
+    if (!posts.length && !page.open) {
       var now = Date.now();
       var story = rows('Stories').some(function (r) { return r.userId === id && r.audience === 'public' && now - new Date(r.created).getTime() <= STORY_SHOWN_MS; });
       if (!story) fail(hidden);
     }
-    return { ok: true, user: guestUser(u), posts: posts };
+    var g = guestUser(u);
+    if (page.open) {   // the owner said anyone with the link may see the page
+      g.page = page; g.cover = String(u.cover || ''); g.bio = String(u.bio || '');
+      g.college = String(u.college || ''); g.major = String(u.major || ''); g.year = String(u.year || '');
+    }
+    return { ok: true, user: g, posts: posts, postCount: posts.length, likeCount: likesOn(posts) };
   },
 
   /** Stories anyone may see, no account needed */
