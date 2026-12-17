@@ -184,68 +184,211 @@
         back.appendChild(box); document.body.appendChild(back);
         return { box: box, close: close };
     }
-    function showProfile(userId, fallback) {
-        var s = sheet('Profile');
-        var body = h('div', { class: 'acc-profile' }, skel('row', 2));
-        s.box.appendChild(body);
-        var signedIn = !!(token && user);
-        call(signedIn ? 'profile' : 'publicProfile', { userId: userId, social: true }).then(function (r) {
-            var u = r.user; while (body.firstChild) body.removeChild(body.firstChild);
-            var cover = h('div', { class: 'acc-cover', style: 'background:' + safeColor(u.color) });
-            if (safePhoto(u.cover)) cover.appendChild(h('img', { src: safePhoto(u.cover), alt: '', referrerpolicy: 'no-referrer', onerror: function (e) { e.currentTarget.remove(); } }));
-            body.appendChild(cover);
-            body.appendChild(h('div', { class: 'acc-cover-av' }, avatar(nameOf(u), u.color, 96, u.role === 'admin', u.avatar, signedIn ? !!u.online : null)));
-            body.appendChild(h('h2', { text: nameOf(u) }));
-            // the username can be selected, and the button copies it
-            var copyBtn = h('button', { type: 'button', class: 'acc-copy', 'aria-label': 'Copy username', title: 'Copy username', text: '⧉', onclick: function () {
-                var done = function () { copyBtn.textContent = '✓'; setTimeout(function () { copyBtn.textContent = '⧉'; }, 1500); if (window.AB && AB.toast) AB.toast('Username copied'); };
-                if (navigator.clipboard) navigator.clipboard.writeText(u.username).then(done, function () {});
-            } });
-            body.appendChild(h('p', { class: 'acc-muted' }, h('span', { class: 'acc-uname', text: '@' + u.username }), copyBtn,
-                (u.role === 'admin' ? ' · Admin' : '') + (signedIn ? ' · ' + lastSeenText(u.lastSeen, u.online) : '')));
-            if (signedIn) body.appendChild(h('div', { class: 'acc-pstats' }, [['Friends', r.friendCount], ['Posts', r.postCount], ['Messages', r.messageCount]].map(function (s) {
-                return h('span', null, h('b', { text: String(s[1] || 0) }), h('small', { text: s[0] }));
-            })));
-            var b = badgeRow(u.badges); if (b) body.appendChild(b);
-            if (u.bio) body.appendChild(h('p', { class: 'acc-bio', text: u.bio }));
-            if (u.gender === 'male' || u.gender === 'female') body.appendChild(h('p', { class: 'acc-muted', text: '👤 ' + (u.gender === 'male' ? 'Male' : 'Female') }));
-            if (u.college || u.major) body.appendChild(h('p', { class: 'acc-muted', text: '🎓 ' + [u.college, u.major].filter(Boolean).join(' · ') }));
-            if (u.phone) {
-                var digits = u.phone.replace(/[^0-9+]/g, '');
-                body.appendChild(h('div', { class: 'acc-actions acc-center-row' },
-                    h('a', { class: 'ab-btn tinted', href: 'tel:' + digits, text: '📞 ' + u.phone }),
-                    h('a', { class: 'ab-btn tinted', href: 'https://wa.me/' + waNumber(u.phone), target: '_blank', rel: 'noopener', text: 'WhatsApp' })));
-            }
-            if (signedIn && r.friendship && r.friendship !== 'self') body.appendChild(h('div', { class: 'acc-actions acc-center-row' }, friendControls(u, r.friendship)));
-            if (signedIn && r.canMessage && u.id !== user.id) body.appendChild(h('div', { class: 'acc-actions acc-center-row' },
-                h('a', { class: 'ab-btn', href: '/chat/#@dm/' + encodeURIComponent(u.id), onclick: function () { s.close(); }, text: 'Send a message' })));
-            if (signedIn && u.id !== user.id) body.appendChild(h('div', { class: 'acc-actions acc-center-row' },
-                h('button', { type: 'button', class: 'ab-btn gray', text: 'Report', onclick: function () { reportSheet('user', u.id, nameOf(u)); } }),
-                u.role === 'admin' ? null : h('button', { type: 'button', class: 'ab-btn gray', text: isBlocked(u.id) ? 'Unblock' : 'Block', onclick: function () {
-                    if (isBlocked(u.id)) call('block', { userId: u.id, on: false }).then(function (r) { user.blocked = r.blocked; s.close(); });
-                    else blockPerson(u.id, nameOf(u), function () { s.close(); });
-                } })));
-            if (signedIn && isAdmin() && u.id !== user.id) body.appendChild(h('p', null, h('a', { href: '/admin/#' + encodeURIComponent(u.username), text: 'Manage this user in Admin ›' })));
-            if (!signedIn) body.appendChild(h('p', { class: 'acc-muted acc-small' }, h('a', { href: '/account/', text: 'Sign in' }), ' to see the full profile.'));
-            if (r.posts && r.posts.length) {
-                body.appendChild(h('h3', { class: 'acc-left', text: signedIn ? 'Posts' : 'Public posts' }));
-                r.posts.forEach(function (p) { p.user = p.user || u; body.appendChild(postCard(p, true)); });
-            }
-        }).catch(function (e) { body.textContent = (fallback ? fallback + ': ' : '') + e.message; });
+    // ---- profiles: everyone has a page with its own link, asubank.org/@username
+    var THEMES = { maroon: ['#8C1D40', '#c2426b'], ocean: ['#0b5fa5', '#1aa0c8'], sunset: ['#c2410c', '#e0567a'], forest: ['#1f6f43', '#4d9f5b'],
+        grape: ['#6d28d9', '#a24bd6'], gold: ['#8a5a00', '#c99a1c'], rose: ['#be185d', '#e2679c'], night: ['#1f2937', '#4b5b73'] };
+    function profileLink(name) { return 'https://asubank.org/@' + encodeURIComponent(name); }
+    function profilePath(name) { return (/(^|\.)asubank\.org$/.test(location.hostname) ? '/@' : '/u/?u=') + encodeURIComponent(name); }
+    function safeLink(u) { return /^https:\/\/[^\s"'<>\\]+$/i.test(u || '') ? u : ''; }
+    function copyText(text, msg) {
+        var done = function () { if (window.AB && AB.toast) AB.toast(msg || 'Copied'); };
+        if (navigator.clipboard) return navigator.clipboard.writeText(text).then(done, function () { window.prompt('Copy this link:', text); });
+        window.prompt('Copy this link:', text);
     }
-    // shrinks a picked photo to a 256 px square JPEG (base64, no data: prefix)
-    function photoData(file) {
+    function linkIcon(url) {
+        var host = ''; try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) {}
+        var known = { 'instagram.com': '📸', 'tiktok.com': '🎵', 'youtube.com': '▶️', 'youtu.be': '▶️', 'github.com': '💻', 'linkedin.com': '💼', 'wa.me': '💬', 'x.com': '𝕏', 'facebook.com': '👥', 'snapchat.com': '👻', 't.me': '✈️' };
+        return [known[host] || '🔗', host];
+    }
+    var qrReady = null;
+    function qrLib() {
+        return qrReady || (qrReady = new Promise(function (ok, bad) {
+            var s = document.createElement('script');
+            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+            s.integrity = 'sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1'; s.crossOrigin = 'anonymous';
+            s.onload = function () { ok(window.qrcode); };
+            s.onerror = function () { qrReady = null; bad(new Error("Couldn't load the QR code.")); };
+            document.head.appendChild(s);
+        }));
+    }
+    function shareProfile(u) {
+        var s = sheet('Share profile'), link = profileLink(u.username), qr = h('div', { class: 'acc-qr' }, dots());
+        s.box.appendChild(h('div', { class: 'acc-share' }, avatar(nameOf(u), u.color, 64, false, u.avatar), h('b', { text: '@' + u.username }), qr,
+            h('p', { class: 'acc-share-link', dir: 'ltr', text: link.replace('https://', '') }),
+            h('div', { class: 'acc-actions acc-center-row' },
+                h('button', { type: 'button', class: 'ab-btn', text: 'Copy link', onclick: function () { copyText(link, 'Profile link copied'); } }),
+                h('a', { class: 'ab-btn tinted', href: 'https://wa.me/?text=' + encodeURIComponent('@' + u.username + ' on UniHub: ' + link), target: '_blank', rel: 'noopener', text: 'WhatsApp' }),
+                navigator.share ? h('button', { type: 'button', class: 'ab-btn tinted', text: 'More…', onclick: function () { navigator.share({ title: nameOf(u) + ' on UniHub', url: link }).catch(function () {}); } }) : null)));
+        qrLib().then(function (make) {
+            var q = make(0, 'M'); q.addData(link); q.make();
+            var n = q.getModuleCount(), c = h('canvas', { role: 'img', 'aria-label': 'QR code of the profile link' }), k = 6, m = 4;
+            c.width = c.height = (n + m * 2) * k;
+            var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+            for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + m) * k, (y + m) * k, k, k);
+            qr.replaceChildren(c);
+        }).catch(function () { qr.remove(); });
+    }
+    /** Pick the part of a photo to use: drag to move, slide to zoom. Gives a 512 px square JPEG. */
+    function cropPhoto(file) {
         return new Promise(function (ok, bad) {
             var img = new Image(), url = URL.createObjectURL(file);
-            img.onload = function () {
-                var c = document.createElement('canvas'); c.width = c.height = 256;
-                var s = Math.min(img.width, img.height);
-                c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
-                URL.revokeObjectURL(url);
-                ok(c.toDataURL('image/jpeg', .82).split(',')[1]);
-            };
             img.onerror = function () { URL.revokeObjectURL(url); bad(new Error("That file isn't a photo we can read.")); };
+            img.onload = function () {
+                var s = sheet('Move and zoom'), N = 512, c = h('canvas', { class: 'acc-crop', 'aria-label': 'Drag to move the photo' });
+                c.width = c.height = N;
+                var base = N / Math.min(img.width, img.height), zoom = 1, x = (N - img.width * base) / 2, y = (N - img.height * base) / 2;
+                var g = c.getContext('2d');
+                function draw() {
+                    var w = img.width * base * zoom, hh = img.height * base * zoom;
+                    x = Math.min(0, Math.max(N - w, x)); y = Math.min(0, Math.max(N - hh, y));
+                    g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); g.drawImage(img, x, y, w, hh);
+                }
+                var range = h('input', { type: 'range', min: '1', max: '4', step: '0.01', value: '1', 'aria-label': 'Zoom', oninput: function () {
+                    var z = Number(range.value), f = z / zoom; x = N / 2 - (N / 2 - x) * f; y = N / 2 - (N / 2 - y) * f; zoom = z; draw();
+                } });
+                var last = null;
+                c.addEventListener('pointerdown', function (e) { last = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); });
+                c.addEventListener('pointermove', function (e) {
+                    if (!last) return;
+                    var k = N / c.getBoundingClientRect().width; x += (e.clientX - last[0]) * k; y += (e.clientY - last[1]) * k; last = [e.clientX, e.clientY]; draw();
+                });
+                ['pointerup', 'pointercancel'].forEach(function (t) { c.addEventListener(t, function () { last = null; }); });
+                s.box.appendChild(h('div', { class: 'acc-crop-box' }, c, range, h('button', { type: 'button', class: 'ab-btn', text: 'Use this photo', onclick: function () {
+                    var d = c.toDataURL('image/jpeg', .86).split(',')[1]; URL.revokeObjectURL(url); s.close(); ok(d);
+                } })));
+                draw();
+            };
             img.src = url;
+        });
+    }
+    /** The profile itself, used by the page and by the sheet that opens from the feed and the chat */
+    function drawProfile(body, r, opt) {
+        var u = r.user, pg = u.page || {}, signedIn = !!(token && user), mine = signedIn && u.id === user.id, posts = (r.posts || []).slice();
+        var th = THEMES[pg.theme] || THEMES.maroon, pins = (pg.pins || []).slice();
+        body.replaceChildren();
+        body.className = 'acc-tt'; body.setAttribute('style', '--pa:' + th[0] + ';--pb:' + th[1]);
+        var cover = h('div', { class: 'acc-tt-cover' });
+        if (safePhoto(u.cover)) cover.appendChild(h('img', { src: safePhoto(u.cover), alt: '', referrerpolicy: 'no-referrer', onerror: function (e) { e.currentTarget.remove(); } }));
+        body.appendChild(cover);
+        var face = h('button', { type: 'button', class: 'acc-face acc-tt-face', 'aria-label': mine ? 'Change your photo' : 'Open the photo', onclick: function () {
+            if (mine) return editProfile();
+            if (!safePhoto(u.avatar)) return;
+            var s = sheet('Photo'); s.box.appendChild(h('img', { class: 'acc-tt-photo', src: safePhoto(u.avatar).replace(/sz=w\d+/, 'sz=w512'), alt: nameOf(u), referrerpolicy: 'no-referrer' }));
+        } }, avatar(nameOf(u), u.color, 108, u.role === 'admin', u.avatar, signedIn && !mine ? !!u.online : null), mine ? h('span', { class: 'acc-face-pen', 'aria-hidden': 'true', text: '+' }) : null);
+        body.appendChild(face);
+        body.appendChild(h(opt.page ? 'h1' : 'h2', { class: 'acc-tt-user' }, h('span', { class: 'acc-uname', dir: 'ltr', text: '@' + u.username }), (u.badges || []).indexOf('verified') >= 0 ? h('i', { title: 'Verified', text: '✓' }) : null));
+        body.appendChild(h('p', { class: 'acc-tt-name', dir: 'auto', text: nameOf(u) + (u.role === 'admin' ? ' · Admin' : '') }));
+        if (pg.mood) body.appendChild(h('p', { class: 'acc-tt-mood', dir: 'auto', text: pg.mood }));
+        function stat(n, label) { return h('span', null, h('b', { text: shortCount(n || 0) }), h('small', { text: label })); }
+        body.appendChild(h('div', { class: 'acc-tt-stats' }, stat(r.postCount == null ? posts.length : r.postCount, 'Posts'), signedIn ? stat(r.friendCount, 'Friends') : null,
+            stat(r.likeCount == null ? posts.reduce(function (n, p) { return n + (p.likes || 0); }, 0) : r.likeCount, 'Likes')));
+        var acts = h('div', { class: 'acc-tt-acts' });
+        if (mine) acts.appendChild(h('button', { type: 'button', class: 'ab-btn', text: 'Edit profile', onclick: function () { editProfile(); } }));
+        if (signedIn && r.friendship && r.friendship !== 'self') acts.appendChild(friendControls(u, r.friendship));
+        if (signedIn && r.canMessage && !mine) acts.appendChild(h('a', { class: 'ab-btn gray', href: '/chat/#@dm/' + encodeURIComponent(u.id), onclick: opt.close, text: 'Message' }));
+        if (!signedIn) acts.appendChild(h('a', { class: 'ab-btn', href: '/account/', text: 'Sign in' }));
+        acts.appendChild(h('button', { type: 'button', class: 'ab-btn gray', text: 'Share', onclick: function () { shareProfile(u); } }));
+        if (!opt.page) acts.appendChild(h('a', { class: 'ab-btn gray', href: profilePath(u.username), text: 'Full page' }));
+        if (signedIn && !mine) acts.appendChild(h('button', { type: 'button', class: 'ab-btn gray', 'aria-label': 'More options', text: '⋯', onclick: function () {
+            var s = sheet(nameOf(u)), blocked = isBlocked(u.id);
+            s.box.appendChild(h('div', { class: 'acc-tt-more' },
+                h('button', { type: 'button', class: 'ab-btn gray', text: 'Copy username', onclick: function () { copyText(u.username, 'Username copied'); s.close(); } }),
+                h('button', { type: 'button', class: 'ab-btn gray', text: 'Report', onclick: function () { s.close(); reportSheet('user', u.id, nameOf(u)); } }),
+                u.role === 'admin' ? null : h('button', { type: 'button', class: 'ab-btn gray', text: blocked ? 'Unblock' : 'Block', onclick: function () {
+                    if (blocked) call('block', { userId: u.id, on: false }).then(function (x) { user.blocked = x.blocked; s.close(); });
+                    else blockPerson(u.id, nameOf(u), s.close);
+                } }),
+                isAdmin() ? h('a', { class: 'ab-btn gray', href: '/admin/#' + encodeURIComponent(u.username), text: 'Manage in Admin' }) : null));
+        } }));
+        body.appendChild(acts);
+        if (u.bio) body.appendChild(h('p', { class: 'acc-bio', dir: 'auto', text: u.bio }));
+        else if (mine) body.appendChild(h('button', { type: 'button', class: 'acc-tt-add', text: '+ Add a bio', onclick: function () { editProfile(); } }));
+        var links = (pg.links || []).filter(function (l) { return safeLink(l.url); });
+        if (links.length) body.appendChild(h('div', { class: 'acc-tt-links' }, links.map(function (l) {
+            var i = linkIcon(l.url);
+            return h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer nofollow ugc', title: l.url }, h('span', { 'aria-hidden': 'true', text: i[0] }), h('b', { dir: 'auto', text: l.title || i[1] }));
+        })));
+
+        // three tabs, like TikTok: the grid, the same posts as a list, and the details
+        var pane = h('div', { class: 'acc-tt-pane' }), tabs = [];
+        function order() { return posts.slice().sort(function (a, b) { return (pins.indexOf(b.id) >= 0) - (pins.indexOf(a.id) >= 0); }); }
+        function openPost(p) {
+            var s = sheet('Post'); p.user = p.user || u;
+            s.box.appendChild(postCard(p, true));
+            if (mine) {
+                var on = pins.indexOf(p.id) >= 0, b = h('button', { type: 'button', class: 'ab-btn gray', text: on ? 'Unpin from my profile' : '📌 Pin to the top of my profile', onclick: function () {
+                    var next = on ? pins.filter(function (x) { return x !== p.id; }) : [p.id].concat(pins).slice(0, 3);
+                    b.disabled = true; b.textContent = 'Please wait…';
+                    call('updateProfile', { page: { pins: next } }).then(function (x) { adopt(x); pins = next; pg.pins = next; s.close(); show('grid'); })
+                        .catch(function (e) { b.disabled = false; b.textContent = e.message; });
+                } });
+                s.box.appendChild(b);
+            }
+        }
+        function tile(p) {
+            var vid = driveId(p.video), pic = vid ? 'https://drive.google.com/thumbnail?sz=w480&id=' + vid : safePhoto(p.image).replace(/sz=w\d+/, 'sz=w480');
+            return h('button', { type: 'button', class: 'acc-tt-tile' + (pic ? '' : ' words'), 'aria-label': 'Open the post' + (p.text ? ': ' + p.text.slice(0, 60) : ''), onclick: function () { openPost(p); } },
+                pic ? h('img', { src: pic, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: function (e) { e.currentTarget.remove(); } }) : h('span', { class: 't', dir: 'auto', text: p.text || (p.hasVoice ? '🎤 Voice post' : '') }),
+                pins.indexOf(p.id) >= 0 ? h('em', { text: 'Pinned' }) : null, vid ? h('i', { class: 'v', 'aria-hidden': 'true', text: '▶' }) : null, h('small', { text: '♥ ' + shortCount(p.likes || 0) }));
+        }
+        function show(which) {
+            tabs.forEach(function (t) { var on = t.id === which; t.el.classList.toggle('on', on); t.el.setAttribute('aria-selected', on ? 'true' : 'false'); });
+            pane.replaceChildren();
+            if (which === 'about') {
+                var row = function (i, t) { return t ? h('p', { dir: 'auto' }, h('span', { 'aria-hidden': 'true', text: i }), h('span', { text: t })) : null; }, b = badgeRow(u.badges);
+                var about = h('div', { class: 'acc-tt-about' }, row('🎓', [u.college, u.major, u.year].filter(Boolean).join(' · ')), row('✨', u.interests),
+                    row('👤', !mine || u.showGender ? (u.gender === 'male' ? 'Male' : u.gender === 'female' ? 'Female' : '') : ''), signedIn ? row('🟢', lastSeenText(u.lastSeen, u.online)) : null,
+                    signedIn && r.messageCount != null ? row('💬', r.messageCount + ' messages in the rooms') : null,
+                    h('p', null, h('span', { 'aria-hidden': 'true', text: '🔗' }), h('a', { href: profilePath(u.username), dir: 'ltr', text: 'asubank.org/@' + u.username })), b);
+                if (u.phone && (!mine || u.showPhone)) about.appendChild(h('div', { class: 'acc-actions' }, h('a', { class: 'ab-btn tinted', href: 'tel:' + u.phone.replace(/[^0-9+]/g, ''), text: '📞 ' + u.phone }),
+                    h('a', { class: 'ab-btn tinted', href: 'https://wa.me/' + waNumber(u.phone), target: '_blank', rel: 'noopener', text: 'WhatsApp' })));
+                pane.appendChild(about);
+                return;
+            }
+            if (!posts.length) {
+                pane.appendChild(h('div', { class: 'acc-tt-empty' }, h('b', { text: mine ? 'Share your first post' : 'No posts yet' }), h('p', { class: 'acc-muted', text: mine ? 'Photos, videos and notes you post in the feed show here.' : signedIn ? 'Posts you can see will show here.' : 'Sign in to see posts shared with students.' }),
+                    mine ? h('a', { class: 'ab-btn tinted', href: '/feed/', text: 'Open the feed' }) : null));
+                return;
+            }
+            if (which === 'grid') pane.appendChild(h('div', { class: 'acc-tt-grid' }, order().map(tile)));
+            else order().forEach(function (p) { p.user = p.user || u; pane.appendChild(postCard(p, true)); });
+        }
+        var bar = h('div', { class: 'acc-tt-tabs', role: 'tablist' });
+        [['grid', '▦', 'Grid'], ['list', '☰', 'Posts'], ['about', 'ⓘ', 'About']].forEach(function (t) {
+            var el = h('button', { type: 'button', role: 'tab', onclick: function () { show(t[0]); } }, h('span', { 'aria-hidden': 'true', text: t[1] }), h('small', { text: t[2] }));
+            tabs.push({ id: t[0], el: el }); bar.appendChild(el);
+        });
+        body.appendChild(bar); body.appendChild(pane);
+        show('grid');
+    }
+    function shortCount(n) { n = Number(n) || 0; return n < 10000 ? String(n) : n < 1e6 ? (Math.floor(n / 100) / 10) + 'K' : (Math.floor(n / 1e5) / 10) + 'M'; }
+    function showProfile(userId, fallback) {
+        var s = sheet('Profile'), body = h('div', { class: 'acc-tt' }, skel('row', 2));
+        s.box.appendChild(body);
+        call(token && user ? 'profile' : 'publicProfile', { userId: userId, social: true }).then(function (r) { drawProfile(body, r, { close: s.close }); })
+            .catch(function (e) { body.textContent = (fallback && typeof fallback === 'string' ? fallback + ': ' : '') + e.message; });
+    }
+    // ---- /@username (404.html sends those links to /u/?u=username, and the address is put back here)
+    function profilePage() {
+        var m = /^\/@([^\/]+)/.exec(location.pathname), name = '';
+        try { name = (m ? decodeURIComponent(m[1]) : new URLSearchParams(location.search).get('u') || '').replace(/^@/, ''); } catch (e) {}
+        if (!name && user) name = user.username;
+        if (!name) return needSignIn('Your profile', 'Sign in to open your profile page.', profilePage);
+        if (!/^[A-Za-z0-9_.]{3,20}$/.test(name)) { clear(); root.appendChild(h('p', { class: 'acc-muted', text: 'That profile link is not right.' })); return; }
+        try { history.replaceState(null, '', profilePath(name) + location.hash); } catch (e) {}
+        document.title = '@' + name + ' | UniHub';
+        clear();
+        var signedIn = !!(token && user), key = 'prof.' + name.toLowerCase(), old = signedIn ? cacheGet(key) : null;
+        var body = h('div', { class: 'acc-tt' }, old ? null : skel('row', 2));
+        root.appendChild(h('div', { class: 'acc-tt-wrap' }, body));
+        if (old) try { drawProfile(body, old, { page: true }); } catch (e) {}
+        call(signedIn ? 'profile' : 'publicProfile', { username: name, social: true, full: true }).then(function (r) {
+            if (signedIn) cachePut(key, r);
+            drawProfile(body, r, { page: true });
+            document.title = nameOf(r.user) + ' (@' + r.user.username + ') | UniHub';
+        }).catch(function (e) {
+            if (!(token && user)) return needSignIn('@' + name, e.message, profilePage);
+            if (!old) body.replaceChildren(h('div', { class: 'acc-tt-empty' }, h('b', { text: '@' + name }), h('p', { class: 'acc-muted', text: e.message })));
         });
     }
     // Male / Female (required at sign-up) and whether the profile shows it
@@ -654,9 +797,9 @@
                 : avatar(nameOf(u), u.color, 72, isAdmin(), u.avatar, true);
             input.onchange = function () {
                 var f = input.files && input.files[0]; if (!f) return;
-                status.textContent = 'Uploading…';
-                (isCover ? coverData(f) : photoData(f))
-                    .then(function (d) { return call(isCover ? 'setCover' : 'setAvatar', { data: d, type: 'image/jpeg' }); })
+                input.value = '';
+                (isCover ? coverData(f) : cropPhoto(f))
+                    .then(function (d) { status.textContent = 'Uploading…'; return call(isCover ? 'setCover' : 'setAvatar', { data: d, type: 'image/jpeg' }); })
                     .then(function (r) { adopt(r); s.close(); editProfile(); accountRefresh(); })
                     .catch(function (e) { status.textContent = ''; showErr(err, e); });
             };
@@ -681,6 +824,28 @@
         var ph = field('Phone number (optional)', 'tel', u.phone, 'Like +962 79 123 4567');
         var showPh = h('input', { type: 'checkbox' }); showPh.checked = !!u.showPhone;
         var sex = genderField(u.gender, u.showGender);
+        // the profile page: status, colours, links, and whether guests may open it
+        var pg = u.page || {}, theme = THEMES[pg.theme] ? pg.theme : 'maroon';
+        var mood = h('input', { type: 'text', maxlength: '40', value: pg.mood || '', placeholder: '📚 Studying for finals' });
+        var dotsRow = h('div', { class: 'acc-tt-themes', role: 'radiogroup', 'aria-label': 'Profile colour' }, Object.keys(THEMES).map(function (k) {
+            var b = h('button', { type: 'button', role: 'radio', title: k, 'aria-label': k, 'aria-checked': k === theme ? 'true' : 'false', style: 'background:linear-gradient(135deg,' + THEMES[k][0] + ',' + THEMES[k][1] + ')', onclick: function () {
+                theme = k; [].forEach.call(dotsRow.children, function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+            } });
+            return b;
+        }));
+        var linkRows = [0, 1, 2, 3].map(function (i) {
+            var l = (pg.links || [])[i] || {};
+            return { url: h('input', { type: 'text', inputmode: 'url', dir: 'ltr', maxlength: '200', value: l.url || '', placeholder: i ? 'https://' : 'https://instagram.com/you', 'aria-label': 'Link ' + (i + 1) }),
+                     title: h('input', { type: 'text', maxlength: '30', value: l.title || '', placeholder: 'Name (optional)', 'aria-label': 'Name of link ' + (i + 1) }) };
+        });
+        function pageValue() {
+            return { mood: mood.value.trim(), theme: theme, open: openPg.checked, links: linkRows.map(function (x) {
+                var url = x.url.value.trim().replace(/^http:\/\//i, 'https://');
+                if (url && !/^https:\/\//i.test(url)) url = 'https://' + url;
+                return { url: url, title: x.title.value.trim() };
+            }).filter(function (x) { return x.url; }) };
+        }
+        var openPg = h('input', { type: 'checkbox' }); openPg.checked = !!pg.open;
         var save = h('button', { type: 'submit', class: 'ab-btn', text: 'Save' });
         s.box.appendChild(h('form', { class: 'acc-edit', onsubmit: function (ev) {
             ev.preventDefault();
@@ -688,7 +853,7 @@
             busy(save, true, 'Save');
             call('updateProfile', { displayName: dn.input.value.trim(), email: em.input.value.trim(), uniId: uid.input.value.trim(),
                 phone: ph.input.value.trim(), showPhone: showPh.checked, bio: bio.value.trim(), major: major.input.value.trim(), college: college.value,
-                year: year.value, interests: interests.input.value.trim(), gender: sex.value(), showGender: sex.shown() })
+                year: year.value, interests: interests.input.value.trim(), gender: sex.value(), showGender: sex.shown(), page: pageValue() })
                 .then(function (r) { adopt(r); s.close(); accountRefresh(); })
                 .catch(function (e) { showErr(err, e); busy(save, false, 'Save'); });
         } },
@@ -696,6 +861,12 @@
             h('h3', { class: 'acc-edit-h', text: 'About you' }), dn.el, h('label', { class: 'acc-field' }, h('span', { text: 'Bio' }), bio),
             h('label', { class: 'acc-field' }, h('span', { text: 'College' }), college), major.el,
             h('label', { class: 'acc-field' }, h('span', { text: 'Year' }), year), interests.el,
+            h('h3', { class: 'acc-edit-h', text: 'Your profile page' }),
+            h('p', { class: 'acc-muted acc-small', dir: 'ltr', text: 'asubank.org/@' + u.username }),
+            h('label', { class: 'acc-field' }, h('span', { text: 'Status' }), mood), h('div', { class: 'acc-field' }, h('span', { text: 'Colours' }), dotsRow),
+            h('div', { class: 'acc-field' }, h('span', { text: 'Links' }), linkRows.map(function (x) { return h('div', { class: 'acc-tt-linkrow' }, x.url, x.title); })),
+            h('label', { class: 'acc-check' }, openPg, ' Anyone with my link can open my profile, without signing in'),
+            h('p', { class: 'acc-muted acc-small', text: 'Off: only signed-in students can, plus guests when you have a public post. Your phone number is never shown to guests.' }),
             h('h3', { class: 'acc-edit-h', text: 'Private details' }), em.el, uid.el, ph.el,
             h('label', { class: 'acc-check' }, showPh, ' Show my phone number on my profile'), sex.el, err, save));
     }
@@ -703,6 +874,7 @@
     window.ABEditProfile = function () { editProfile(); };
     function accountRefresh() {
         if (/^\/account\/?(index(\.html)?)?$/.test(location.pathname)) accountView();
+        if (view === 'user') profilePage();
         var chip = document.querySelector('.ab-acc-chip img');
         if (chip && user && user.avatar) chip.src = user.avatar;
     }
@@ -739,7 +911,8 @@
             [u.college, u.major, u.year].filter(Boolean).length ? h('p', { class: 'acc-muted acc-small', text: [u.college, u.major, u.year].filter(Boolean).join(' · ') }) : null,
             h('div', { class: 'acc-actions acc-center-row' },
                 h('button', { type: 'button', class: 'ab-btn', text: 'Edit profile', onclick: function () { editProfile(); } }),
-                h('a', { class: 'ab-btn tinted', href: '/feed/#@' + u.id, text: 'View my profile', onclick: function (e) { e.preventDefault(); showProfile(u.id, u); } }))));
+                h('a', { class: 'ab-btn tinted', href: profilePath(u.username), text: 'My profile page' }),
+                h('button', { type: 'button', class: 'ab-btn tinted', text: 'Share', onclick: function () { shareProfile(u); } }))));
         if (location.hash === '#edit') { try { history.replaceState(null, '', location.pathname); } catch (e) {} setTimeout(editProfile, 0); }
         if (!u.gender) {
             var ask = genderField('', false), askBtn = h('button', { type: 'submit', class: 'ab-btn', text: 'Save' }), askErr = errBox();
@@ -2203,7 +2376,7 @@
             .catch(function (e) { listBox.innerHTML = ''; listBox.appendChild(h('p', { class: 'acc-err', role: 'alert', text: e.message || String(e) })); });
     }
 
-    var views = { account: accountView, chat: chatView, admin: adminView, feed: feedView, swap: swapView };
+    var views = { account: accountView, chat: chatView, admin: adminView, feed: feedView, swap: swapView, user: profilePage };
     (views[view] || accountView)();
     if (view === 'chat') window.addEventListener('hashchange', chatView);
 })();

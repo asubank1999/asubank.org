@@ -433,3 +433,68 @@ html.dark .acc-msg.mine .acc-voice-btn { background: rgba(0,0,0,.25); }
 .acc-edit-cover img { width: 100%; height: 100%; object-fit: cover; }
 .acc-edit-pic-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ab-btn.sm { padding: 7px 14px; font-size: 14px; min-height: 0; }
+
+/* ---- profile pages (/@username) ---- */
+.acc-tt-wrap { max-width: 620px; margin: 0 auto; }
+.acc-tt { text-align: center; }
+.acc-tt-cover { height: 132px; border-radius: 20px; overflow: hidden; background: linear-gradient(135deg, var(--pa, #8C1D40), var(--pb, #c2426b)); }
+.acc-tt-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+.acc-tt .acc-tt-face { margin-top: -56px; }
+.acc-tt-face .acc-av { box-shadow: 0 0 0 4px var(--ab-bg, #f2f2f7); }
+.acc-modal .acc-tt-face .acc-av { box-shadow: 0 0 0 4px var(--ab-surface, #fff); }
+.acc-tt .acc-face-pen { background: var(--pa); color: #fff; font-weight: 700; }
+.acc-tt-user { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px 0 0; font-size: 20px; font-weight: 700; }
+.acc-tt-user i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #1d7fe0; color: #fff; font: 700 11px/1 sans-serif; }
+.acc-tt-name { margin: 2px 0 0; color: var(--ab-label-2); }
+.acc-tt-mood { display: inline-block; margin: 8px 0 0; padding: 5px 12px; border-radius: 99px; background: var(--ab-fill); font-size: 14px; }
+.acc-tt-stats { display: flex; justify-content: center; margin: 14px 0; }
+.acc-tt-stats span { min-width: 88px; padding: 0 10px; }
+.acc-tt-stats span + span { border-inline-start: 1px solid var(--ab-sep); }
+.acc-tt-stats b { display: block; font-size: 18px; }
+.acc-tt-stats small { color: var(--ab-label-2); }
+.acc-tt-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.acc-tt-acts .ab-btn { min-height: 44px; border-radius: 10px; padding: 0 16px; font-size: 15px; }
+html .acc-tt .acc-tt-acts .ab-btn:not(.gray):not(.tinted) { background: var(--pa); color: #fff; }
+.acc-tt .acc-bio { white-space: pre-line; overflow-wrap: anywhere; margin: 14px auto 0; max-width: 460px; }
+.acc-tt-add { border: 0; margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: var(--ab-fill); color: inherit; font: inherit; cursor: pointer; }
+.acc-tt-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 10px; }
+.acc-tt-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; max-width: 100%; color: inherit; text-decoration: none; }
+.acc-tt-links a:hover b { text-decoration: underline; }
+.acc-tt-links b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.acc-tt-tabs { display: flex; margin-top: 18px; border-bottom: 1px solid var(--ab-sep); }
+.acc-tt-tabs button { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 8px 4px 10px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--ab-label-2); font: inherit; cursor: pointer; }
+.acc-tt-tabs button span { font-size: 20px; line-height: 1; }
+.acc-tt-tabs button small { font-size: 12px; }
+.acc-tt-tabs button.on { color: var(--ab-label); border-bottom-color: var(--pb); }
+.acc-tt-tabs button:focus-visible, .acc-tt-tile:focus-visible, .acc-tt-themes button:focus-visible { outline: 3px solid var(--pb, var(--ab-accent)); outline-offset: -3px; }
+.acc-tt-pane { padding-top: 3px; text-align: start; }
+.acc-tt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+.acc-tt-tile { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border: 0; padding: 0; border-radius: 4px; background: var(--ab-fill-2); color: #fff; font: inherit; cursor: pointer; }
+.acc-tt-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+.acc-tt-tile.words { background: linear-gradient(150deg, var(--pa), var(--pb)); }
+.acc-tt-tile .t { position: absolute; inset: 10px 10px 30px; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; font-weight: 600; line-height: 1.35; text-align: start; overflow-wrap: anywhere; }
+.acc-tt-tile small { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 8px 6px; text-align: left; font-weight: 600; background: linear-gradient(transparent, rgba(0,0,0,.6)); }
+.acc-tt-tile em { position: absolute; top: 6px; left: 6px; z-index: 1; padding: 2px 7px; border-radius: 4px; background: #c8102e; font: 600 11px/1.4 var(--ab-font); }
+.acc-tt-tile.words em ~ .t, .acc-tt-tile.words:has(em) .t { top: 32px; }
+.acc-tt-tile .v { position: absolute; top: 6px; right: 8px; font-style: normal; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+@media (hover: hover) { .acc-tt-tile:hover img { transform: scale(1.04); } }
+.acc-tt-about { padding: 14px 4px; }
+.acc-tt-about p { display: flex; gap: 10px; margin: 0 0 12px; overflow-wrap: anywhere; }
+.acc-tt-empty { padding: 42px 16px; text-align: center; }
+.acc-tt-photo { display: block; width: min(100%, 420px); margin: 0 auto; border-radius: 50%; }
+.acc-tt-more { display: grid; gap: 8px; }
+.acc-tt-themes { display: flex; flex-wrap: wrap; gap: 8px; }
+.acc-tt-themes button { width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--ab-surface); padding: 0; cursor: pointer; }
+.acc-tt-themes button[aria-checked=true] { box-shadow: 0 0 0 3px var(--ab-label); }
+.acc-tt-linkrow { display: grid; grid-template-columns: 3fr 2fr; gap: 6px; margin-bottom: 6px; }
+.acc-tt-linkrow input { min-width: 0; }
+.acc-share { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.acc-qr canvas { display: block; width: 190px; height: 190px; border-radius: 14px; }
+.acc-share-link { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.acc-crop-box { display: grid; justify-items: center; gap: 14px; }
+.acc-crop { width: min(100%, 300px); aspect-ratio: 1; border-radius: 50%; cursor: grab; touch-action: none; }
+.acc-crop-box input { width: min(100%, 300px); }
+@media (prefers-reduced-motion: reduce) { .acc-tt-tile img { transition: none; } }
+.acc-modal { z-index: 2147483002; }
+.acc-edit .acc-check { display: flex; align-items: flex-start; gap: 10px; }
+.acc-edit .acc-check input { flex: none; margin-top: 3px; }
