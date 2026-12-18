@@ -1487,6 +1487,48 @@ var ACTIONS = {
     return { ok: true };
   },
 
+  /** Forgot password, step 1: emails a 6-digit code to the address on the account (the owner's for admin accounts).
+   *  Unknown names get the same answer as real ones. */
+  resetCode: function (b) {
+    var login = norm(b.login);
+    if (!login || login.length < 3) fail('Type your username or email.');
+    if (tooMany('rc:' + login, 3) || tooMany('rc:all', 60)) fail('Too many codes. Try again in 15 minutes.');
+    var u = findUser(b.login);
+    var em = String((u && u.email) || '').trim();
+    var to = u ? (em && validEmail(em) ? em : (isAdminIdentity(u) ? OWNER_EMAIL : '')) : '';
+    if (u && to && !truthy(u.banned)) {
+      var code = String(100000 + parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 12), 16) % 900000);
+      var c = CacheService.getScriptCache();
+      c.put('rcode:' + u.id, code, 900); c.remove('rfail:' + u.id);
+      MailApp.sendEmail(to, 'UniHub password code: ' + code,
+        'Someone asked to reset the password of the UniHub account @' + u.username + '.\n\nYour code: ' + code +
+        '\n\nIt works for 15 minutes. If this was not you, ignore this email: your password stays the same.');
+      log({ id: u.id }, 'resetCodeSent', u.username, '');
+    }
+    return { ok: true, sentTo: to ? to.replace(/^(.).*(@.*)$/, '$1•••$2') : '', noEmail: !!u && !to };
+  },
+
+  /** Forgot password, step 2: the emailed code plus a new password; signs out everywhere else and signs in here */
+  resetPassword: function (b) {
+    var u = findUser(b.login);
+    if (!u) fail('That code is wrong or expired.');
+    var c = CacheService.getScriptCache(), code = c.get('rcode:' + u.id);
+    if (!code || !sameText(String(b.code || '').trim(), code)) {
+      if (tooMany('rfail:' + u.id, 5)) { c.remove('rcode:' + u.id); securityEvent('resetCodeLocked', u.username); }
+      fail('That code is wrong or expired.');
+    }
+    if (!validPassword(b.password)) fail('Passwords need at least 6 characters.');
+    if (truthy(u.banned)) fail('This account is banned' + (u.banReason ? ': ' + u.banReason : '.'));
+    c.remove('rcode:' + u.id); c.remove('login:' + norm(b.login));
+    var pwh = newPasswordHash(b.password);
+    update('Users', u._row, { salt: pwh.salt, hash: pwh.hash, mustReset: false });
+    u.salt = pwh.salt; u.hash = pwh.hash;
+    dropUserSessions(u.id);
+    log({ id: u.id }, 'resetPassword', u.username, 'email code');
+    if (isAdminIdentity(u) && u.role !== 'admin') { update('Users', u._row, { role: 'admin' }); u.role = 'admin'; }
+    return { ok: true, token: newSession(u, b.platform), user: publicUser(u, true) };
+  },
+
   deleteAccount: function (b) {
     var s = auth(b);
     var u = userById(s.id);

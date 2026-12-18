@@ -498,3 +498,6 @@ html .acc-tt .acc-tt-acts .ab-btn:not(.gray):not(.tinted) { background: var(--pa
 .acc-modal { z-index: 2147483002; }
 .acc-edit .acc-check { display: flex; align-items: flex-start; gap: 10px; }
 .acc-edit .acc-check input { flex: none; margin-top: 3px; }
+
+/* forgot password link */
+.acc-linkbtn { background: none; border: 0; padding: 4px 0; color: var(--ab-accent, #8C1D40); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }

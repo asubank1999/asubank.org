@@ -757,10 +757,42 @@
                     return h('button', { type: 'button', role: 'tab', 'aria-selected': String(mode === i), class: mode === i ? 'on' : '', text: l, onclick: function () { mode = i; draw(); } });
                 })));
             wrap.appendChild(form);
-            if (mode === 0) wrap.appendChild(h('p', { class: 'acc-muted acc-small', text: 'Forgot your password? Ask an admin in the chat or email necro144@yahoo.com to reset it.' }));
+            if (mode === 0) wrap.appendChild(h('p', { class: 'acc-muted acc-small' },
+                h('button', { type: 'button', class: 'acc-linkbtn', text: 'Forgot password?', onclick: function () { forgotPassword(login.input.value.trim(), after); } })));
         }
         draw();
         return wrap;
+    }
+
+    // ---- forgot password: a code goes to the account's email, then a new password
+    function forgotPassword(start, after) {
+        var s = sheet('Forgot password'), err = errBox();
+        var login = field('Username or email', 'text', start);
+        var code = field('6-digit code', 'text'); code.input.inputMode = 'numeric'; code.input.autocomplete = 'one-time-code';
+        var pw = field('New password', 'password', '', 'At least 6 characters'), pw2 = field('Confirm new password', 'password');
+        pw.input.autocomplete = pw2.input.autocomplete = 'new-password';
+        var msg = h('p', { class: 'acc-muted', text: "We'll email a code to the address on your account." });
+        var step2 = h('div', { hidden: true }, code.el, pw.el, pw2.el);
+        var send = h('button', { type: 'button', class: 'ab-btn tinted acc-wide', text: 'Send the code' });
+        var save = h('button', { type: 'submit', class: 'ab-btn acc-wide', text: 'Set new password', hidden: true });
+        send.onclick = function () {
+            showErr(err, null);
+            if (login.input.value.trim().length < 3) { showErr(err, new Error('Type your username or email.')); return; }
+            busy(send, true, 'Send the code');
+            call('resetCode', { login: login.input.value.trim() }).then(function (r) {
+                if (r.noEmail) { msg.textContent = "This account has no email, so we can't send a code. Ask an admin in the chat or email necro144@yahoo.com."; return; }
+                msg.textContent = r.sentTo ? 'If that account exists, we sent a 6-digit code to ' + r.sentTo + '. Check spam too. It works for 15 minutes.' : 'If that account exists and has an email, we sent it a 6-digit code. Check spam too.';
+                step2.hidden = false; save.hidden = false; code.input.focus();
+            }).catch(function (e) { showErr(err, e); }).then(function () { busy(send, false, 'Send again'); });
+        };
+        s.box.appendChild(h('form', { onsubmit: function (ev) {
+            ev.preventDefault(); showErr(err, null);
+            if (pw.input.value !== pw2.input.value) { showErr(err, new Error("The passwords don't match.")); return; }
+            busy(save, true, 'Set new password');
+            call('resetPassword', { login: login.input.value.trim(), code: code.input.value.trim(), password: pw.input.value, platform: 'web' })
+                .then(function (r) { adopt(r); s.close(); if (window.AB && AB.toast) AB.toast('Password changed. You are signed in.'); if (after) after(); })
+                .catch(function (e) { showErr(err, e); busy(save, false, 'Set new password'); });
+        } }, msg, login.el, send, step2, err, save));
     }
 
     function needSignIn(title, text, after) {
