@@ -1,5 +1,10 @@
 **UniHub for Android** — the native app for [asubank.org](https://asubank.org).
 
+### What's new in 1.24.0
+- Forgot your password? Get a 6-digit code by email and set a new one from the sign-in screen
+- Share any profile with its own link, like asubank.org/@username
+- Profiles show the status and links people added on the website
+
 ### What's new in 1.23.0
 - A new floating dock replaces the tab bar
 - Chat has its own dock: messages, rooms, new message, friends, who's online and your profile

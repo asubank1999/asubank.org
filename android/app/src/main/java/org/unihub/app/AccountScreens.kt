@@ -241,6 +241,8 @@ fun SignInDialog(onClose: () -> Unit) {
     var codeSentTo by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var resetting by remember { mutableStateOf(false) }
+    if (resetting) ForgotPasswordDialog(login, onClose = { resetting = false }, onDone = { resetting = false; onClose() })
 
     fun submit() {
         error = null
@@ -315,12 +317,68 @@ fun SignInDialog(onClose: () -> Unit) {
                         if (busy) ABDots(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                         else Text(if (mode == 0) "Sign in" else "Create account")
                     }
-                    if (mode == 0) Text(
-                        "Forgot your password? Ask an admin in the chat or on WhatsApp to reset it.",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-                    )
+                    if (mode == 0) TextButton(onClick = { resetting = true }) { Text(tr("Forgot password?")) }
                     Spacer(Modifier.height(24.dp))
                 }
+            }
+        }
+    }
+}
+
+/** Emails a 6-digit code, then sets a new password (server actions resetCode and resetPassword) */
+@Composable
+private fun ForgotPasswordDialog(start: String, onClose: () -> Unit, onDone: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var login by remember { mutableStateOf(start) }
+    var code by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var sent by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    fun send() {
+        busy = true; error = null
+        scope.launch {
+            try {
+                val (to, noEmail) = Account.sendResetCode(login)
+                if (noEmail) note = tr("This account has no email, so we can't send a code. Ask an admin in the chat to reset it.")
+                else {
+                    note = if (to.isEmpty()) tr("If that account exists and has an email, we sent it a 6-digit code. Check spam too.")
+                    else trf("We sent a 6-digit code to %s. Check spam too. It works for 15 minutes.", to)
+                    sent = true
+                }
+            } catch (e: ApiError) { error = e.message }
+            busy = false
+        }
+    }
+    fun save() {
+        if (password != confirm) { error = tr("The passwords don't match."); return }
+        busy = true; error = null
+        scope.launch {
+            try { Account.resetPassword(login, code, password); onDone() } catch (e: ApiError) { error = e.message }
+            busy = false
+        }
+    }
+
+    Dialog(onDismissRequest = onClose) {
+        Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(tr("Forgot password"), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(note ?: tr("We'll email a code to the address on your account."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Field(login, { login = it }, tr("Username or email"))
+                TextButton(onClick = ::send, enabled = !busy && login.trim().length >= 3) { Text(tr(if (sent) "Send again" else "Send code")) }
+                if (sent) {
+                    Field(code, { code = it }, tr("6-digit code"), keyboard = KeyboardType.Number)
+                    Field(password, { password = it }, tr("New password"), password = true, hint = tr("At least 6 characters"))
+                    Field(confirm, { confirm = it }, tr("Confirm password"), password = true)
+                }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                if (sent) Button(onClick = ::save, enabled = !busy && code.trim().length == 6 && password.length >= 6, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                    if (busy) ABDots(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary) else Text(tr("Set new password"))
+                }
+                TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text(tr("Close")) }
             }
         }
     }

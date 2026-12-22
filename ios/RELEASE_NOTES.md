@@ -3,6 +3,11 @@
 Summaries, past papers and test banks for Applied Science Private University students, in a native iOS app.
 UniHub is free and student-run. It is not made by or affiliated with the university.
 
+### What's new in 1.24.0
+- Forgot your password? Get a 6-digit code by email and set a new one from the sign-in screen
+- Share any profile with its own link, like asubank.org/@username
+- Profiles show the status and links people added on the website
+
 ### What's new in 1.23.0
 - A new floating dock replaces the tab bar
 - Chat has its own dock: messages, rooms, new message, friends, who's online and your profile

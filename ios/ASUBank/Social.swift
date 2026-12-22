@@ -801,6 +801,14 @@ struct ProfileScreen: View {
         .modifier(ModerationDialogs(report: $reporting, block: $blocking, blocked: { _ in Task { await load() } }))
         .navigationTitle(user?.displayName ?? fallbackName)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                if let u = user, let link = URL(string: "https://asubank.org/@" + u.username) {
+                    ShareButton(item: link) { Image(systemName: "square.and.arrow.up") }
+                        .accessibilityLabel(Text("Share profile"))
+                }
+            }
+        }
         .task { await load() }
         .refreshable { await load() }
         .sheet(item: $poking) { PokeSheet(user: $0) }
@@ -966,14 +974,26 @@ struct ProfileScreen: View {
         let studies = [u.college, u.major, u.year.map { L($0) }].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         let bio = u.bio ?? "", interests = u.interests ?? ""
         let sex = u.gender == "male" ? L("Male") : u.gender == "female" ? L("Female") : ""
-        if bio.isEmpty && studies.isEmpty && interests.isEmpty && sex.isEmpty && u.created == nil { return nil }
+        let mood = u.page?.mood ?? "", links = u.page?.goodLinks ?? []
+        if bio.isEmpty && studies.isEmpty && interests.isEmpty && sex.isEmpty && mood.isEmpty && links.isEmpty && u.created == nil { return nil }
         let joined = Self.joinedText(u.created)
         return AnyView(Group {
             if !bio.isEmpty { Text(bio).lineLimit(4).textSelection(.enabled) }
+            if !mood.isEmpty { aboutRow("quote.bubble.fill", mood) }
             if !sex.isEmpty { aboutRow("person.fill", sex) }
             if !studies.isEmpty { aboutRow("graduationcap.fill", studies) }
             if !interests.isEmpty { aboutRow("sparkles", interests) }
             if let joined { aboutRow("calendar", joined) }
+            ForEach(links.indices, id: \.self) { i in
+                Button { UIApplication.shared.open(links[i].url) } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: "link").frame(width: 18, alignment: .center)
+                        Text(verbatim: links[i].title).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(minHeight: 28).contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+            }
         })
     }
 

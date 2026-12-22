@@ -993,8 +993,11 @@
 "For the campus display screen" = "لشاشة العرض في الحرم الجامعي";
 "Forest" = "غابة";
 "Forest night" = "غابة ليلية";
+"Forgot password" = "نسيت كلمة المرور";
+"Forgot password?" = "نسيت كلمة المرور؟";
 "Forgot your password? Ask an admin in the WhatsApp community to reset it." = "نسيت كلمة المرور؟ اطلب من مشرف في مجتمع واتساب إعادة تعيينها.";
 "Forgot your password? Ask an admin in the chat or on WhatsApp to reset it." = "نسيت كلمة المرور؟ اطلب من مشرف في الدردشة أو على واتساب إعادة تعيينها.";
+"Forgot your password? Get a 6-digit code by email and set a new one from the sign-in screen" = "نسيت كلمة المرور؟ احصل على رمز من 6 أرقام عبر البريد وعيّن كلمة جديدة من شاشة تسجيل الدخول";
 "Formal files with full details, filed by subject." = "ملفات رسمية بتفاصيل كاملة، مرتبة حسب المادة.";
 "Found materials quickly" = "وجدت المواد بسرعة";
 "Founder" = "المؤسس";
@@ -1130,6 +1133,7 @@
 "Icon" = "الأيقونة";
 "Ideas for the community (optional)" = "أفكار للمجتمع (اختياري)";
 "If someone is in danger right now, call 911. UniHub can't reach emergency services." = "إذا كان أحد في خطر الآن، فاتصل بالرقم 911. لا يستطيع UniHub الوصول إلى خدمات الطوارئ.";
+"If that account exists and has an email, we sent it a 6-digit code. Check spam too." = "إذا كان الحساب موجودًا وله بريد إلكتروني، فقد أرسلنا إليه رمزًا من 6 أرقام. تحقق من البريد المزعج أيضًا.";
 "If the first name gives nothing, try the other." = "إذا لم يعطِ الاسم الأول نتيجة، جرّب الآخر.";
 "If you can't find what you're looking for, contact us via our WhatsApp group, and we'll assist you." = "إذا لم تجد ما تبحث عنه، تواصل معنا عبر مجموعة واتساب وسنساعدك.";
 "If you do not agree, please do not join, and leave the group if you're already a member." = "إذا لم توافق، فلا تنضم، وغادر المجموعة إن كنت عضوًا فيها.";
@@ -1735,6 +1739,7 @@
 "Profile photo" = "صورة الملف الشخصي";
 "Profile saved" = "تم حفظ الملف";
 "Profiles open faster, with a loading preview" = "الملفات الشخصية تفتح أسرع مع معاينة أثناء التحميل";
+"Profiles show the status and links people added on the website" = "الملفات الشخصية تعرض الحالة والروابط التي أضافها أصحابها على الموقع";
 "Profiles: add a profile photo, a line about yourself and your phone number (shown only if you choose). Tap anyone in the chat to see their profile, call them or open WhatsApp." = "Profiles: add a profile photo, a line about yourself and your phone number (shown only if you choose). Tap anyone in the chat to see their profile, call them or open WhatsApp.";
 "Projects" = "المشاريع";
 "Promo code" = "رمز الخصم";
@@ -1975,6 +1980,7 @@
 "Session (%@ h × 5 JD)" = "Session (%@ h × 5 JD)";
 "Session type" = "نوع الجلسة";
 "Sessions today" = "جلسات اليوم";
+"Set new password" = "تعيين كلمة مرور جديدة";
 "Settings" = "الإعدادات";
 "Sex" = "الجنس";
 "Sexual content" = "محتوى جنسي";
@@ -1987,10 +1993,12 @@
 "Share a video" = "مشاركة فيديو";
 "Share a video: pick the subject from a list and paste the link with one tap" = "مشاركة فيديو: اختر المادة من قائمة والصق الرابط بلمسة واحدة";
 "Share academic resources relevant to the cohort/group (notes, past exams, study guides)." = "مشاركة المصادر الأكاديمية المتعلقة بالدفعة أو المجموعة (ملاحظات، امتحانات سابقة، أدلة دراسة).";
+"Share any profile with its own link, like asubank.org/@username" = "شارك أي ملف شخصي برابطه الخاص، مثل asubank.org/@username";
 "Share file" = "مشاركة الملف";
 "Share honest, anonymous feedback on instructors." = "شارك رأيك الصادق دون كشف هويتك عن المدرسين.";
 "Share link" = "مشاركة الرابط";
 "Share only what you have the right to share. Don't use UniHub to cheat, harass anyone or break the law." = "شارك فقط ما يحق لك مشاركته. لا تستخدم UniHub للغش أو مضايقة أحد أو مخالفة القانون.";
+"Share profile" = "مشاركة الملف الشخصي";
 "Share something with other ASU students." = "شارك شيئاً مع طلاب ASU الآخرين.";
 "Share story" = "نشر القصة";
 "Share the file so anyone with the link can view it." = "شارك الملف بحيث يستطيع أي شخص لديه الرابط عرضه.";
@@ -2293,6 +2301,7 @@
 "Third Year" = "السنة الثالثة";
 "Third year" = "السنة الثالثة";
 "This PDF can't be opened." = "لا يمكن فتح ملف PDF هذا.";
+"This account has no email, so we can't send a code. Ask an admin in the chat to reset it." = "لا يوجد بريد إلكتروني لهذا الحساب، لذلك لا يمكننا إرسال رمز. اطلب من أحد المشرفين في الدردشة إعادة تعيينها.";
 "This app is not made by, owned by, or affiliated with Applied Science Private University (ASPU)." = "هذا التطبيق ليس من صنع جامعة العلوم التطبيقية الخاصة ولا ملكها ولا تابعًا لها.";
 "This can't be undone." = "لا يمكن التراجع عن ذلك.";
 "This deletes your account for good. Your messages stay in the chat without your account." = "سيُحذف حسابك نهائياً. تبقى رسائلك في الدردشة دون حسابك.";
@@ -2537,7 +2546,9 @@
 "We look for matches" = "نبحث عن زملاء متوافقين";
 "We send the finished file to your WhatsApp." = "نرسل الملف الجاهز إلى واتساب الخاص بك.";
 "We sent a 6-digit code to %@." = "أرسلنا رمزًا من 6 أرقام إلى %@.";
+"We sent a 6-digit code to %@. Check spam too. It works for 15 minutes." = "أرسلنا رمزًا من 6 أرقام إلى %@. تحقق من البريد المزعج أيضًا. الرمز صالح لمدة 15 دقيقة.";
 "We sent the code to %@." = "أرسلنا الرمز إلى %@.";
+"We'll email a code to the address on your account." = "سنرسل رمزًا إلى البريد الإلكتروني المسجل في حسابك.";
 "We'll email you as soon as a classmate with similar courses and times signs up." = "سنراسلك فور تسجيل زميل بمواد وأوقات مشابهة.";
 "We'll remind you 10 minutes before, every week on these days." = "سنذكرك قبلها بـ 10 دقائق، كل أسبوع في هذه الأيام.";
 "We're building a dedicated platform for students to advertise their services,\nproducts, and talents to the university community. Affordable, targeted, and effective\nadvertising tailored specifically for the student market." = "نبني منصة مخصصة ليعلن الطلاب عن خدماتهم ومنتجاتهم ومواهبهم لمجتمع الجامعة.\nإعلانات بسعر مناسب وموجهة وفعالة،\nمصممة خصيصًا للطلاب.";

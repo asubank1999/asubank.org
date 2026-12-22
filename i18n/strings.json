@@ -8292,7 +8292,8 @@
   "es": "Envía una respuesta…"
  },
  "Send again": {
-  "ar": "إرسال مرة أخرى"
+  "ar": "إرسال مرة أخرى",
+  "es": "Enviar de nuevo"
  },
  "Send an announcement": {
   "ar": "أرسل إعلاناً",
@@ -8307,7 +8308,8 @@
   "es": "Enviar solicitud de reserva"
  },
  "Send code": {
-  "ar": "إرسال الرمز"
+  "ar": "إرسال الرمز",
+  "es": "Enviar código"
  },
  "Send disappearing voice messages, photos and videos in rooms and private messages": {
   "ar": "أرسل رسائل صوتية وصورًا وفيديوهات تختفي تلقائيًا في الغرف والرسائل الخاصة",
@@ -11382,5 +11384,49 @@
  "The calendar card on Home shows the nearest date first": {
   "ar": "بطاقة التقويم في الرئيسية تعرض أقرب موعد أولاً",
   "es": "La tarjeta del calendario en Inicio muestra primero la fecha más cercana"
+ },
+ "Forgot password?": {
+  "ar": "نسيت كلمة المرور؟",
+  "es": "¿Olvidaste tu contraseña?"
+ },
+ "Forgot password": {
+  "ar": "نسيت كلمة المرور",
+  "es": "Contraseña olvidada"
+ },
+ "We'll email a code to the address on your account.": {
+  "ar": "سنرسل رمزًا إلى البريد الإلكتروني المسجل في حسابك.",
+  "es": "Enviaremos un código al correo de tu cuenta."
+ },
+ "This account has no email, so we can't send a code. Ask an admin in the chat to reset it.": {
+  "ar": "لا يوجد بريد إلكتروني لهذا الحساب، لذلك لا يمكننا إرسال رمز. اطلب من أحد المشرفين في الدردشة إعادة تعيينها.",
+  "es": "Esta cuenta no tiene correo, así que no podemos enviar un código. Pide a un administrador en el chat que la restablezca."
+ },
+ "If that account exists and has an email, we sent it a 6-digit code. Check spam too.": {
+  "ar": "إذا كان الحساب موجودًا وله بريد إلكتروني، فقد أرسلنا إليه رمزًا من 6 أرقام. تحقق من البريد المزعج أيضًا.",
+  "es": "Si esa cuenta existe y tiene correo, le enviamos un código de 6 dígitos. Revisa también el spam."
+ },
+ "We sent a 6-digit code to %s. Check spam too. It works for 15 minutes.": {
+  "ar": "أرسلنا رمزًا من 6 أرقام إلى %s. تحقق من البريد المزعج أيضًا. الرمز صالح لمدة 15 دقيقة.",
+  "es": "Enviamos un código de 6 dígitos a %s. Revisa también el spam. Sirve durante 15 minutos."
+ },
+ "Set new password": {
+  "ar": "تعيين كلمة مرور جديدة",
+  "es": "Guardar nueva contraseña"
+ },
+ "Share profile": {
+  "ar": "مشاركة الملف الشخصي",
+  "es": "Compartir perfil"
+ },
+ "Forgot your password? Get a 6-digit code by email and set a new one from the sign-in screen": {
+  "ar": "نسيت كلمة المرور؟ احصل على رمز من 6 أرقام عبر البريد وعيّن كلمة جديدة من شاشة تسجيل الدخول",
+  "es": "¿Olvidaste tu contraseña? Recibe un código de 6 dígitos por correo y crea una nueva desde la pantalla de inicio de sesión"
+ },
+ "Share any profile with its own link, like asubank.org/@username": {
+  "ar": "شارك أي ملف شخصي برابطه الخاص، مثل asubank.org/@username",
+  "es": "Comparte cualquier perfil con su propio enlace, como asubank.org/@username"
+ },
+ "Profiles show the status and links people added on the website": {
+  "ar": "الملفات الشخصية تعرض الحالة والروابط التي أضافها أصحابها على الموقع",
+  "es": "Los perfiles muestran el estado y los enlaces añadidos en la web"
  }
 }

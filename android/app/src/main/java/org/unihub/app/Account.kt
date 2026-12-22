@@ -104,6 +104,20 @@ inline fun <reified T> JsonElement?.decodeAs(): T? = this?.let { runCatching { j
 
 // MARK: models
 
+/** Status and links from the person's profile page (asubank.org/@username) */
+@Serializable
+data class ProfileLink(val url: String = "", val title: String = "")
+
+@Serializable
+data class ProfilePage(val links: List<ProfileLink> = emptyList(), val mood: String = "") {
+    /** Only https links with a real address */
+    val goodLinks: List<Pair<String, String>>
+        get() = links.mapNotNull { l ->
+            val host = runCatching { java.net.URI(l.url).takeIf { it.scheme == "https" }?.host }.getOrNull() ?: return@mapNotNull null
+            l.url to l.title.ifEmpty { host }
+        }
+}
+
 @Serializable
 data class AbUser(
     val id: String,
@@ -134,6 +148,7 @@ data class AbUser(
     val badges: List<String> = emptyList(),
     val online: Boolean? = null,
     val blocked: List<String> = emptyList(),
+    val page: ProfilePage? = null,
 ) {
     val isAdmin get() = role == "admin"
     val name get() = displayName.ifEmpty { username }
@@ -368,6 +383,19 @@ object Account {
     fun setRooms(e: JsonElement?) { e.decodeAs<List<ChatRoom>>()?.takeIf { it.isNotEmpty() }?.let { rooms.value = it } }
 
     suspend fun changePassword(old: String, new: String) { call("changePassword", mapOf("old" to old, "password" to new)); refresh() }
+
+    /** Forgot password, step 1: emails a 6-digit code. Returns where it went, and whether the account has no email */
+    suspend fun sendResetCode(login: String): Pair<String, Boolean> {
+        val r = AccountsApi.call("resetCode", mapOf("login" to login.trim()))
+        return (r.str("sentTo") ?: "") to r.bool("noEmail")
+    }
+
+    /** Forgot password, step 2: sets the new password, signs out everywhere else and signs in here */
+    suspend fun resetPassword(login: String, code: String, password: String) {
+        adopt(AccountsApi.call("resetPassword", mapOf("login" to login.trim(), "code" to code.trim(), "password" to password, "platform" to "android")))
+        refresh()
+        ChatNotifier.start(Disk.ctx)
+    }
 
     suspend fun deleteAccount(password: String) { call("deleteAccount", mapOf("password" to password)); signOutLocally() }
 

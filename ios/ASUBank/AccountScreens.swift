@@ -220,6 +220,7 @@ struct SignInScreen: View {
     @State private var busy = false
     @State private var error: String?
     @State private var showPassword = false
+    @State private var resetting = false
 
     private var canSubmit: Bool {
         if creating {
@@ -280,7 +281,8 @@ struct SignInScreen: View {
                     Section {
                         TextField("Username, email or university ID", text: $login).textContentType(.username).autocapitalization(.none).disableAutocorrection(true)
                         passwordField("Password", $password, new: false)
-                    } footer: { Text("Forgot your password? Ask an admin in the WhatsApp community to reset it.") }
+                    }
+                    Section { Button("Forgot password?") { resetting = true } }
                 }
 
                 if let error {
@@ -308,6 +310,7 @@ struct SignInScreen: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
             .dismissKeyboardOnScroll()
+            .sheet(isPresented: $resetting, onDismiss: { if account.signedIn { dismiss() } }) { ForgotPasswordScreen(login: login) }
         }
     }
 
@@ -346,6 +349,83 @@ struct SignInScreen: View {
             self.error = error.localizedDescription
             Haptics.error()
         }
+        busy = false
+    }
+}
+
+// MARK: - forgot password
+
+/// Emails a 6-digit code, then sets a new password (server actions resetCode and resetPassword)
+struct ForgotPasswordScreen: View {
+    @State var login: String
+    @ObservedObject private var account = AccountStore.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var code = ""
+    @State private var password = ""
+    @State private var password2 = ""
+    @State private var sent = false
+    @State private var note: String?
+    @State private var busy = false
+    @State private var error: String?
+
+    init(login: String) { _login = State(initialValue: login) }
+
+    var body: some View {
+        ABStack {
+            Form {
+                Section {
+                    TextField("Username or email", text: $login).textContentType(.username).autocapitalization(.none).disableAutocorrection(true)
+                    Button(sent ? "Send again" : "Send code") { Task { await send() } }
+                        .disabled(busy || login.trimmingCharacters(in: .whitespaces).count < 3)
+                } footer: { Text(note ?? L("We'll email a code to the address on your account.")) }
+                if sent {
+                    Section {
+                        TextField("6-digit code", text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode)
+                        SecureField("New password", text: $password).textContentType(.newPassword)
+                        SecureField("Repeat password", text: $password2).textContentType(.newPassword)
+                    } footer: {
+                        if !password2.isEmpty && password != password2 { Text("The passwords don't match.").foregroundStyle(.red) }
+                        else { Text("At least 6 characters") }
+                    }
+                    Section {
+                        Button("Set new password") { Task { await save() } }
+                            .disabled(busy || code.trimmingCharacters(in: .whitespaces).count != 6 || password.count < 6 || password != password2)
+                    }
+                }
+                if busy { Section { HStack { Spacer(); ABDots(); Spacer() } } }
+                if let error {
+                    Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red) }
+                }
+            }
+            .navigationTitle("Forgot password")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .dismissKeyboardOnScroll()
+        }
+    }
+
+    private func send() async {
+        busy = true; error = nil
+        do {
+            let r = try await account.sendResetCode(login: login)
+            if r.noEmail {
+                note = L("This account has no email, so we can't send a code. Ask an admin in the chat to reset it.")
+            } else {
+                note = r.sentTo.isEmpty ? L("If that account exists and has an email, we sent it a 6-digit code. Check spam too.")
+                    : String(format: L("We sent a 6-digit code to %@. Check spam too. It works for 15 minutes."), r.sentTo)
+                sent = true
+            }
+        } catch { self.error = error.localizedDescription }
+        busy = false
+    }
+
+    private func save() async {
+        busy = true; error = nil
+        do {
+            try await account.resetPassword(login: login, code: code, password: password)
+            Haptics.success()
+            dismiss()
+        } catch { self.error = error.localizedDescription; Haptics.error() }
         busy = false
     }
 }

@@ -993,8 +993,11 @@
 "For the campus display screen" = "For the campus display screen";
 "Forest" = "Forest";
 "Forest night" = "Forest night";
+"Forgot password" = "Forgot password";
+"Forgot password?" = "Forgot password?";
 "Forgot your password? Ask an admin in the WhatsApp community to reset it." = "Forgot your password? Ask an admin in the WhatsApp community to reset it.";
 "Forgot your password? Ask an admin in the chat or on WhatsApp to reset it." = "Forgot your password? Ask an admin in the chat or on WhatsApp to reset it.";
+"Forgot your password? Get a 6-digit code by email and set a new one from the sign-in screen" = "Forgot your password? Get a 6-digit code by email and set a new one from the sign-in screen";
 "Formal files with full details, filed by subject." = "Formal files with full details, filed by subject.";
 "Found materials quickly" = "Found materials quickly";
 "Founder" = "Founder";
@@ -1130,6 +1133,7 @@
 "Icon" = "Icon";
 "Ideas for the community (optional)" = "Ideas for the community (optional)";
 "If someone is in danger right now, call 911. UniHub can't reach emergency services." = "If someone is in danger right now, call 911. UniHub can't reach emergency services.";
+"If that account exists and has an email, we sent it a 6-digit code. Check spam too." = "If that account exists and has an email, we sent it a 6-digit code. Check spam too.";
 "If the first name gives nothing, try the other." = "If the first name gives nothing, try the other.";
 "If you can't find what you're looking for, contact us via our WhatsApp group, and we'll assist you." = "If you can't find what you're looking for, contact us via our WhatsApp group, and we'll assist you.";
 "If you do not agree, please do not join, and leave the group if you're already a member." = "If you do not agree, please do not join, and leave the group if you're already a member.";
@@ -1735,6 +1739,7 @@
 "Profile photo" = "Profile photo";
 "Profile saved" = "Profile saved";
 "Profiles open faster, with a loading preview" = "Profiles open faster, with a loading preview";
+"Profiles show the status and links people added on the website" = "Profiles show the status and links people added on the website";
 "Profiles: add a profile photo, a line about yourself and your phone number (shown only if you choose). Tap anyone in the chat to see their profile, call them or open WhatsApp." = "Profiles: add a profile photo, a line about yourself and your phone number (shown only if you choose). Tap anyone in the chat to see their profile, call them or open WhatsApp.";
 "Projects" = "Projects";
 "Promo code" = "Promo code";
@@ -1975,6 +1980,7 @@
 "Session (%@ h × 5 JD)" = "Session (%@ h × 5 JD)";
 "Session type" = "Session type";
 "Sessions today" = "Sessions today";
+"Set new password" = "Set new password";
 "Settings" = "Settings";
 "Sex" = "Sex";
 "Sexual content" = "Sexual content";
@@ -1987,10 +1993,12 @@
 "Share a video" = "Share a video";
 "Share a video: pick the subject from a list and paste the link with one tap" = "Share a video: pick the subject from a list and paste the link with one tap";
 "Share academic resources relevant to the cohort/group (notes, past exams, study guides)." = "Share academic resources relevant to the cohort/group (notes, past exams, study guides).";
+"Share any profile with its own link, like asubank.org/@username" = "Share any profile with its own link, like asubank.org/@username";
 "Share file" = "Share file";
 "Share honest, anonymous feedback on instructors." = "Share honest, anonymous feedback on instructors.";
 "Share link" = "Share link";
 "Share only what you have the right to share. Don't use UniHub to cheat, harass anyone or break the law." = "Share only what you have the right to share. Don't use UniHub to cheat, harass anyone or break the law.";
+"Share profile" = "Share profile";
 "Share something with other ASU students." = "Share something with other ASU students.";
 "Share story" = "Share story";
 "Share the file so anyone with the link can view it." = "Share the file so anyone with the link can view it.";
@@ -2293,6 +2301,7 @@
 "Third Year" = "Third Year";
 "Third year" = "Third year";
 "This PDF can't be opened." = "This PDF can't be opened.";
+"This account has no email, so we can't send a code. Ask an admin in the chat to reset it." = "This account has no email, so we can't send a code. Ask an admin in the chat to reset it.";
 "This app is not made by, owned by, or affiliated with Applied Science Private University (ASPU)." = "This app is not made by, owned by, or affiliated with Applied Science Private University (ASPU).";
 "This can't be undone." = "This can't be undone.";
 "This deletes your account for good. Your messages stay in the chat without your account." = "This deletes your account for good. Your messages stay in the chat without your account.";
@@ -2537,7 +2546,9 @@
 "We look for matches" = "We look for matches";
 "We send the finished file to your WhatsApp." = "We send the finished file to your WhatsApp.";
 "We sent a 6-digit code to %@." = "We sent a 6-digit code to %@.";
+"We sent a 6-digit code to %@. Check spam too. It works for 15 minutes." = "We sent a 6-digit code to %@. Check spam too. It works for 15 minutes.";
 "We sent the code to %@." = "We sent the code to %@.";
+"We'll email a code to the address on your account." = "We'll email a code to the address on your account.";
 "We'll email you as soon as a classmate with similar courses and times signs up." = "We'll email you as soon as a classmate with similar courses and times signs up.";
 "We'll remind you 10 minutes before, every week on these days." = "We'll remind you 10 minutes before, every week on these days.";
 "We're building a dedicated platform for students to advertise their services,\nproducts, and talents to the university community. Affordable, targeted, and effective\nadvertising tailored specifically for the student market." = "We're building a dedicated platform for students to advertise their services,\nproducts, and talents to the university community. Affordable, targeted, and effective\nadvertising tailored specifically for the student market.";

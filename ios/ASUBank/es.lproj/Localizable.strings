@@ -993,8 +993,11 @@
 "For the campus display screen" = "For the campus display screen";
 "Forest" = "Bosque";
 "Forest night" = "Bosque nocturno";
+"Forgot password" = "Contraseña olvidada";
+"Forgot password?" = "¿Olvidaste tu contraseña?";
 "Forgot your password? Ask an admin in the WhatsApp community to reset it." = "¿Olvidaste tu contraseña? Pide a un admin en la comunidad de WhatsApp que la restablezca.";
 "Forgot your password? Ask an admin in the chat or on WhatsApp to reset it." = "¿Olvidaste tu contraseña? Pide a un admin en el chat o por WhatsApp que la restablezca.";
+"Forgot your password? Get a 6-digit code by email and set a new one from the sign-in screen" = "¿Olvidaste tu contraseña? Recibe un código de 6 dígitos por correo y crea una nueva desde la pantalla de inicio de sesión";
 "Formal files with full details, filed by subject." = "Archivos formales con todos los detalles, ordenados por materia.";
 "Found materials quickly" = "Encontré materiales rápido";
 "Founder" = "Fundador";
@@ -1130,6 +1133,7 @@
 "Icon" = "Icono";
 "Ideas for the community (optional)" = "Ideas para la comunidad (opcional)";
 "If someone is in danger right now, call 911. UniHub can't reach emergency services." = "Si alguien está en peligro ahora mismo, llama al 911. UniHub no puede contactar con los servicios de emergencia.";
+"If that account exists and has an email, we sent it a 6-digit code. Check spam too." = "Si esa cuenta existe y tiene correo, le enviamos un código de 6 dígitos. Revisa también el spam.";
 "If the first name gives nothing, try the other." = "Si el primer nombre no da resultados, prueba el otro.";
 "If you can't find what you're looking for, contact us via our WhatsApp group, and we'll assist you." = "If you can't find what you're looking for, contact us via our WhatsApp group, and we'll assist you.";
 "If you do not agree, please do not join, and leave the group if you're already a member." = "If you do not agree, please do not join, and leave the group if you're already a member.";
@@ -1735,6 +1739,7 @@
 "Profile photo" = "Foto de perfil";
 "Profile saved" = "Perfil guardado";
 "Profiles open faster, with a loading preview" = "Los perfiles se abren más rápido, con una vista previa mientras cargan";
+"Profiles show the status and links people added on the website" = "Los perfiles muestran el estado y los enlaces añadidos en la web";
 "Profiles: add a profile photo, a line about yourself and your phone number (shown only if you choose). Tap anyone in the chat to see their profile, call them or open WhatsApp." = "Profiles: add a profile photo, a line about yourself and your phone number (shown only if you choose). Tap anyone in the chat to see their profile, call them or open WhatsApp.";
 "Projects" = "Proyectos";
 "Promo code" = "Código promocional";
@@ -1950,11 +1955,11 @@
 "Send" = "Enviar";
 "Send a message" = "Enviar un mensaje";
 "Send a reply…" = "Envía una respuesta…";
-"Send again" = "Send again";
+"Send again" = "Enviar de nuevo";
 "Send an announcement" = "Enviar un anuncio";
 "Send another" = "Enviar otra";
 "Send booking request" = "Enviar solicitud de reserva";
-"Send code" = "Send code";
+"Send code" = "Enviar código";
 "Send disappearing voice messages, photos and videos in rooms and private messages" = "Envía mensajes de voz, fotos y videos que desaparecen en salas y mensajes privados";
 "Send my vote" = "Enviar mi voto";
 "Send rating" = "Enviar valoración";
@@ -1975,6 +1980,7 @@
 "Session (%@ h × 5 JD)" = "Session (%@ h × 5 JD)";
 "Session type" = "Tipo de sesión";
 "Sessions today" = "Sesiones de hoy";
+"Set new password" = "Guardar nueva contraseña";
 "Settings" = "Ajustes";
 "Sex" = "Sexo";
 "Sexual content" = "Sexual content";
@@ -1987,10 +1993,12 @@
 "Share a video" = "Compartir un video";
 "Share a video: pick the subject from a list and paste the link with one tap" = "Compartir un video: elige la materia de una lista y pega el enlace con un toque";
 "Share academic resources relevant to the cohort/group (notes, past exams, study guides)." = "Share academic resources relevant to the cohort/group (notes, past exams, study guides).";
+"Share any profile with its own link, like asubank.org/@username" = "Comparte cualquier perfil con su propio enlace, como asubank.org/@username";
 "Share file" = "Compartir archivo";
 "Share honest, anonymous feedback on instructors." = "Share honest, anonymous feedback on instructors.";
 "Share link" = "Compartir enlace";
 "Share only what you have the right to share. Don't use UniHub to cheat, harass anyone or break the law." = "Comparte solo lo que tienes derecho a compartir. No uses UniHub para hacer trampa, acosar a nadie ni incumplir la ley.";
+"Share profile" = "Compartir perfil";
 "Share something with other ASU students." = "Comparte algo con otros estudiantes de ASU.";
 "Share story" = "Publicar historia";
 "Share the file so anyone with the link can view it." = "Comparte el archivo para que cualquiera con el enlace pueda verlo.";
@@ -2293,6 +2301,7 @@
 "Third Year" = "Third Year";
 "Third year" = "Tercer año";
 "This PDF can't be opened." = "No se puede abrir este PDF.";
+"This account has no email, so we can't send a code. Ask an admin in the chat to reset it." = "Esta cuenta no tiene correo, así que no podemos enviar un código. Pide a un administrador en el chat que la restablezca.";
 "This app is not made by, owned by, or affiliated with Applied Science Private University (ASPU)." = "This app is not made by, owned by, or affiliated with Applied Science Private University (ASPU).";
 "This can't be undone." = "No se puede deshacer.";
 "This deletes your account for good. Your messages stay in the chat without your account." = "Esto elimina tu cuenta para siempre. Tus mensajes se quedan en el chat sin tu cuenta.";
@@ -2537,7 +2546,9 @@
 "We look for matches" = "Buscamos coincidencias";
 "We send the finished file to your WhatsApp." = "Te enviamos el archivo terminado por WhatsApp.";
 "We sent a 6-digit code to %@." = "Enviamos un código de 6 dígitos a %@.";
+"We sent a 6-digit code to %@. Check spam too. It works for 15 minutes." = "Enviamos un código de 6 dígitos a %@. Revisa también el spam. Sirve durante 15 minutos.";
 "We sent the code to %@." = "We sent the code to %@.";
+"We'll email a code to the address on your account." = "Enviaremos un código al correo de tu cuenta.";
 "We'll email you as soon as a classmate with similar courses and times signs up." = "We'll email you as soon as a classmate with similar courses and times signs up.";
 "We'll remind you 10 minutes before, every week on these days." = "Te avisaremos 10 minutos antes, cada semana en estos días.";
 "We're building a dedicated platform for students to advertise their services,\nproducts, and talents to the university community. Affordable, targeted, and effective\nadvertising tailored specifically for the student market." = "We're building a dedicated platform for students to advertise their services,\nproducts, and talents to the university community. Affordable, targeted, and effective\nadvertising tailored specifically for the student market.";

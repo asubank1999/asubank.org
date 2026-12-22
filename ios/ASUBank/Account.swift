@@ -53,6 +53,21 @@ enum AccountsAPI {
 
 // MARK: - models
 
+struct ProfilePage: Codable, Hashable {
+    struct Link: Codable, Hashable { var url: String?; var title: String? }
+    var links: [Link]?
+    var mood: String?
+
+    /// Only https links with a real address
+    var goodLinks: [(url: URL, title: String)] {
+        (links ?? []).compactMap { l in
+            guard let s = l.url, let u = URL(string: s), u.scheme == "https", let host = u.host else { return nil }
+            let t = l.title ?? ""
+            return (u, t.isEmpty ? host : t)
+        }
+    }
+}
+
 struct ABUser: Codable, Identifiable, Hashable {
     var id: String
     var username: String
@@ -82,6 +97,8 @@ struct ABUser: Codable, Identifiable, Hashable {
     var blocked: [String]?
     var badges: [String]?
     var online: Bool?
+    /// Status and links from the person's profile page (asubank.org/@username)
+    var page: ProfilePage?
 
     var isAdmin: Bool { role == "admin" }
     var initial: String { String((displayName.isEmpty ? username : displayName).prefix(1)).uppercased() }
@@ -366,6 +383,20 @@ final class AccountStore: ObservableObject {
     func changePassword(old: String, new: String) async throws {
         _ = try await call("changePassword", ["old": old, "password": new])
         await refresh()
+    }
+
+    /// Forgot password, step 1: emails a 6-digit code to the address on the account
+    func sendResetCode(login: String) async throws -> (sentTo: String, noEmail: Bool) {
+        let r = try await AccountsAPI.call("resetCode", ["login": login.trimmingCharacters(in: .whitespaces)])
+        return (r["sentTo"] as? String ?? "", r["noEmail"] as? Bool == true)
+    }
+
+    /// Forgot password, step 2: sets the new password, signs out everywhere else and signs in here
+    func resetPassword(login: String, code: String, password: String) async throws {
+        adopt(try await AccountsAPI.call("resetPassword", ["login": login.trimmingCharacters(in: .whitespaces),
+                                                           "code": code.trimmingCharacters(in: .whitespaces), "password": password, "platform": "ios"]))
+        await refresh()
+        ChatNotifier.shared.signedIn()
     }
 
     func deleteAccount(password: String) async throws {

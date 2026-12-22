@@ -687,7 +687,14 @@ fun ProfileScreen(userId: String) {
     if (composing) ComposePostDialog({ composing = false }) { scope.launch { load() } }
     val isMe = userId == me?.id
 
-    Screen(user?.name ?: tr("Profile")) { pad ->
+    Screen(user?.name ?: tr("Profile"), actions = {
+        user?.let { u ->
+            IconButton(onClick = {
+                val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "https://asubank.org/@" + u.username)
+                runCatching { ctx.startActivity(Intent.createChooser(i, tr("Share profile"))) }
+            }) { Icon(Icons.Filled.Share, tr("Share profile")) }
+        }
+    }) { pad ->
         LazyColumn(Modifier.padding(pad)) {
             item {
                 val u = user
@@ -783,7 +790,9 @@ fun ProfileScreen(userId: String) {
                         }
                         val studies = listOf(u.college, u.major, u.year?.let { tr(it) }).filter { !it.isNullOrEmpty() }.joinToString(" · ")
                         val sex = when (u.gender) { "male" -> tr("Male"); "female" -> tr("Female"); else -> "" }
-                        if (!u.bio.isNullOrEmpty() || studies.isNotEmpty() || !u.interests.isNullOrEmpty() || sex.isNotEmpty() || u.created != null) {
+                        val mood = u.page?.mood.orEmpty()
+                        val links = u.page?.goodLinks.orEmpty()
+                        if (!u.bio.isNullOrEmpty() || studies.isNotEmpty() || !u.interests.isNullOrEmpty() || sex.isNotEmpty() || mood.isNotEmpty() || links.isNotEmpty() || u.created != null) {
                             Column(
                                 Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(10.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -794,10 +803,21 @@ fun ProfileScreen(userId: String) {
                                     Icon(icon, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
+                                if (mood.isNotEmpty()) line(Icons.Filled.FormatQuote, mood)
                                 if (sex.isNotEmpty()) line(Icons.Filled.Person, sex)
                                 if (studies.isNotEmpty()) line(Icons.Filled.School, studies)
                                 if (!u.interests.isNullOrEmpty()) line(Icons.Filled.AutoAwesome, u.interests.orEmpty())
                                 Social.joinedText(u.created)?.let { line(Icons.Filled.CalendarMonth, it) }
+                                links.forEach { (url, title) ->
+                                    Row(
+                                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                                            .clickable { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }.padding(vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Icon(Icons.Filled.Link, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                        Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+                                    }
+                                }
                             }
                         }
                     }
