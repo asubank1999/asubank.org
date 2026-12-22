@@ -357,8 +357,14 @@ private fun countdown(d: LocalDate, today: LocalDate): String {
 @Composable
 fun LatestScreen() {
     val scope = rememberCoroutineScope()
-    var files by remember { mutableStateOf(LatestCache.read()) }
-    var state by remember { mutableStateOf(if (files.isEmpty()) 0 else 2) } // 0 loading, 2 done, 3 failed
+    var loaded by remember { mutableStateOf(LatestCache.read()) }
+    var state by remember { mutableStateOf(if (loaded.isEmpty()) 0 else 2) } // 0 loading, 2 done, 3 failed
+    // The library's own newest links: there at once, even when Google's list does not answer
+    val library by Library.items.collectAsState()
+    val files = remember(loaded, library) {
+        val base = library.filter { !it.m.d.isNullOrEmpty() }.sortedByDescending { it.m.d }.take(400).map { DriveResult(it.m, it.kind, it.m.d ?: "", 0) }
+        (loaded + base).distinctBy { AB.driveId(it.m.u) ?: it.m.u }.sortedByDescending { it.date }
+    }
     val removedFiles by RemovedFiles.ids.collectAsState()
     var q by rememberSaveable { mutableStateOf("") }
     var type by rememberSaveable { mutableStateOf("all") }
@@ -366,8 +372,14 @@ fun LatestScreen() {
     val ctx = LocalContext.current
     var deleting by remember { mutableStateOf<DriveResult?>(null) }
     suspend fun load() {
-        val r = DriveSearch.latest()
-        if (r != null) { files = r; state = 2; LatestCache.write(r) } else if (files.isEmpty()) state = 3
+        val r = DriveSearch.latest { new ->
+            if (new.isNotEmpty()) { loaded = (new + loaded).distinctBy { AB.driveId(it.m.u) ?: it.m.u }; state = 2 }
+        }
+        if (r != null) {
+            loaded = (r + loaded).distinctBy { AB.driveId(it.m.u) ?: it.m.u }.sortedByDescending { it.date }
+            state = 2
+            LatestCache.write(loaded)
+        } else if (loaded.isEmpty()) state = 3
     }
     LaunchedEffect(Unit) { load() }
     val types = listOf("all" to "All", "pdf" to "PDF", "ppt" to "Slides", "doc" to "Docs", "img" to "Images")
@@ -397,7 +409,7 @@ fun LatestScreen() {
                     items(types) { (k, label) -> FilterChip(type == k, { type = k }, { Text(label) }) }
                 }
             }
-            when (state) {
+            when (if (files.isNotEmpty()) 2 else state) {
                 0 -> item { Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { ABDots() } }
                 3 -> item {
                     Column(Modifier.fillMaxWidth().padding(30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -437,7 +449,7 @@ fun LatestScreen() {
                 TextButton(onClick = {
                     deleting = null
                     scope.launch {
-                        try { adminDeleteUpload(r.m.u); files = files.filter { it.m.u != r.m.u }; Toast.makeText(ctx, "Deleted", Toast.LENGTH_SHORT).show() }
+                        try { adminDeleteUpload(r.m.u); loaded = loaded.filter { it.m.u != r.m.u }; Toast.makeText(ctx, "Deleted", Toast.LENGTH_SHORT).show() }
                         catch (e: ApiError) { Toast.makeText(ctx, e.message ?: "Couldn't delete", Toast.LENGTH_LONG).show() }
                     }
                 }) { Text("Delete", color = MaterialTheme.colorScheme.error) }

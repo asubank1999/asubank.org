@@ -7,6 +7,7 @@ UniHub is free and student-run. It is not made by or affiliated with the univers
 - Forgot your password? Get a 6-digit code by email and set a new one from the sign-in screen
 - Share any profile with its own link, like asubank.org/@username
 - Profiles show the status and links people added on the website
+- Latest uploads opens at once instead of staying empty
 
 ### What's new in 1.23.0
 - A new floating dock replaces the tab bar

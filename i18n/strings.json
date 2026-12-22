@@ -11428,5 +11428,9 @@
  "Profiles show the status and links people added on the website": {
   "ar": "الملفات الشخصية تعرض الحالة والروابط التي أضافها أصحابها على الموقع",
   "es": "Los perfiles muestran el estado y los enlaces añadidos en la web"
+ },
+ "Latest uploads opens at once instead of staying empty": {
+  "ar": "صفحة أحدث الملفات تفتح مباشرة بدل ما تبقى فارغة",
+  "es": "Últimos archivos se abre al instante en vez de quedarse vacío"
  }
 }

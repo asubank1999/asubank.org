@@ -352,13 +352,15 @@ object DriveSearch {
     }
 
     /** Your uploads, then the upload folder, then the indexed Drive (each file once), newest first */
-    suspend fun latest(): List<DriveResult>? = coroutineScope {
+    suspend fun latest(early: (List<DriveResult>) -> Unit = {}): List<DriveResult>? = coroutineScope {
         val removed = async { RemovedFiles.refresh() }
         val folder = async { UploadFolder.load() }
+        val mine = MyUploads.all().map { DriveResult(Material(u = it.url, t = it.name, s = "Your upload", d = it.date), AB.kind(it.url, it.name), it.date, 0) }
+        // The indexed list can take a minute or never answer, so the newest uploads do not wait for it
+        early((mine + folder.await()).filter { DriveLinks.broken(it.m.u) == null })
         val indexed = Net.text("${AB.LATEST}?t=${System.currentTimeMillis() / 1000}&sort=date&order=desc")
             ?.let { t -> runCatching { json.decodeFromString(DriveReply.serializer(), t) }.getOrNull() }
             ?.takeIf { it.success == true }?.let { map(it.files ?: emptyList(), "Latest uploads") } ?: emptyList()
-        val mine = MyUploads.all().map { DriveResult(Material(u = it.url, t = it.name, s = "Your upload", d = it.date), AB.kind(it.url, it.name), it.date, 0) }
         removed.await()
         val merged = (mine + folder.await() + indexed).filter { DriveLinks.broken(it.m.u) == null }.distinctBy { AB.driveId(it.m.u) ?: it.m.u }
         if (merged.isEmpty()) null else merged.sortedByDescending { it.date }

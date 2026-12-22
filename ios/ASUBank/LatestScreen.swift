@@ -87,20 +87,31 @@ final class LatestStore: ObservableObject {
     @Published private(set) var files: [DriveSearch.Result] = []
     @Published private(set) var state = 0 // 0 idle, 1 loading, 2 done, 3 failed
     private var loadedAt: Date?
+    /// The library's own newest links: there at once, even when Google's list does not answer
+    private var base: [DriveSearch.Result] = []
+
+    func seed(_ items: [IndexedMaterial]) {
+        base = items.filter { !($0.m.d ?? "").isEmpty }.sorted { ($0.m.d ?? "") > ($1.m.d ?? "") }.prefix(400)
+            .map { DriveSearch.Result(m: $0.m, kind: $0.kind, date: $0.m.d ?? "", size: 0) }
+        guard !base.isEmpty else { return }
+        files = merge([files, base])
+        state = 2
+    }
+
+    /// Each file once, newest first
+    private func merge(_ lists: [[DriveSearch.Result]]) -> [DriveSearch.Result] {
+        var seen = Set<String>()
+        return lists.joined().filter { DriveLinks.shared.isBroken($0.m.u) == nil && seen.insert(AB.driveId($0.m.u) ?? $0.m.u).inserted }.sorted { $0.date > $1.date }
+    }
 
     static let api = "https://script.google.com/macros/s/AKfycbyuzws_2LcDC8nb2KU-02swjehyRf1ivY14EbX1qcJC1chCUTLTOAAwtQ5JlXvNcLez/exec"
 
     func load(force: Bool = false) async {
-        if files.isEmpty { let c = Self.readSaved(); if !c.isEmpty { files = c; state = 2 } }
+        if loadedAt == nil { let c = Self.readSaved(); if !c.isEmpty { files = merge([c, files]); state = 2 } }
         if !force, let t = loadedAt, Date().timeIntervalSince(t) < 600, !files.isEmpty { return }
         state = files.isEmpty ? 1 : state
         let mine = MyUploads.all.map {
             DriveSearch.Result(m: Material(u: $0.url, t: $0.name, s: "Your upload", d: $0.date), kind: AB.kind($0.url, $0.name), date: $0.date, size: 0)
-        }
-        // your uploads first, then the upload folder, then the indexed Drive; each file once
-        func merge(_ lists: [DriveSearch.Result]...) -> [DriveSearch.Result] {
-            var seen = Set<String>()
-            return lists.joined().filter { DriveLinks.shared.isBroken($0.m.u) == nil && seen.insert(AB.driveId($0.m.u) ?? $0.m.u).inserted }.sorted { $0.date > $1.date }
         }
         let api = Task { () -> [DriveSearch.Result]? in
             let url = URL(string: "\(Self.api)?t=\(Int(Date().timeIntervalSince1970))&sort=date&order=desc")!
@@ -114,16 +125,17 @@ final class LatestStore: ObservableObject {
         let removedList = Task { await RemovedFiles.shared.refresh() }
         let fresh = await UploadFolder.load()
         // show the newest uploads right away; the full index (slow to wake up) is merged in when it answers
-        if files.isEmpty, !(mine + fresh).isEmpty { files = merge(mine, fresh); state = 2 }
+        if !(mine + fresh).isEmpty { files = merge([mine, fresh, files]); state = 2 }
         let indexed = await api.value
         _ = await removedList.value
         let failed = indexed == nil
-        let merged = merge(mine, fresh, indexed ?? [])
+        // your uploads first, then the upload folder, then the indexed Drive, then what was already shown
+        let merged = merge([mine, fresh, indexed ?? [], files])
         if merged.isEmpty {
             if failed && files.isEmpty { state = 3 }
             return
         }
-        files = merged.sorted { $0.date > $1.date }
+        files = merged
         Self.save(files)
         loadedAt = Date()
         state = 2
@@ -132,6 +144,7 @@ final class LatestStore: ObservableObject {
 
 struct LatestScreen: View {
     @StateObject private var store = LatestStore()
+    @EnvironmentObject private var library: Library
     @State private var query = ""
     @State private var type = "all"
     @ObservedObject private var account = AccountStore.shared
@@ -202,6 +215,8 @@ struct LatestScreen: View {
             Button("OK", role: .cancel) {}
         } message: { Text(deleteError ?? "") }
         .refreshable { await store.load(force: true) }
+        .onAppear { store.seed(library.items) }
+        .onChange(of: library.items.count) { _ in store.seed(library.items) }
         .task { await store.load() }
     }
 
