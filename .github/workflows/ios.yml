@@ -134,7 +134,7 @@ jobs:
           cp -R build-device/Build/Products/Release-iphoneos/ASUBank.app Payload/
           # TrollStore keeps the entitlements of a fake signature; Sideloadly and AltStore replace them with their own.
           # Without an app identity iOS may refuse the app icon change (error -54).
-          if brew install ldid; then
+          if brew install ldid || command -v ldid; then # an openssl link clash is reported as a failure
             cat > ipa.entitlements <<'PLIST'
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
