@@ -1,15 +1,15 @@
 {
   "share": "https://asubank.org/",
   "ios": {
-    "latest": "1.23.0",
+    "latest": "1.24.0",
     "minimum": "1.0.0",
-    "store": "https://github.com/asubank1999/asubank.org/releases/tag/android-v1.23.0",
-    "notes": "A floating dock instead of the tab bar, docks in Chat and Upload, and a calendar card that shows the nearest date first."
+    "store": "https://github.com/asubank1999/asubank.org/releases/tag/android-v1.24.0",
+    "notes": "Forgot your password? Get a code by email from the sign-in screen. Share any profile with its own link, and see the status and links people added."
   },
   "android": {
-    "latest": "1.23.0",
+    "latest": "1.24.0",
     "minimum": "1.0.0",
-    "notes": "A floating dock instead of the tab bar, docks in Chat and Upload, and a calendar card that shows the nearest date first."
+    "notes": "Forgot your password? Get a code by email from the sign-in screen. Share any profile with its own link, and see the status and links people added."
   },
   "donate": true
 }
