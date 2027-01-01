@@ -11,6 +11,12 @@ run() { # name, wait, args...
   xcrun simctl terminate "$UDID" $P 2>/dev/null
   xcrun simctl launch "$UDID" $P "$@" < /dev/null
   sleep "$w"; xcrun simctl io "$UDID" screenshot "shots/$n.png" < /dev/null
+  # the shared Mac is sometimes slow to start the app: an all white picture is small, so wait and take it again
+  for w in 6 15 30; do
+    [ "$(stat -f%z "shots/$n.png")" -gt 120000 ] && break
+    echo "white $n, again in $w s"; sleep "$w"; xcrun simctl io "$UDID" screenshot "shots/$n.png" < /dev/null
+  done
+  [ "$(stat -f%z "shots/$n.png")" -gt 120000 ] || { echo "BAD   $n stays white"; BAD=1; }
   xcrun simctl spawn "$UDID" launchctl list < /dev/null | grep -q "$P" && echo "ok    $n" || { echo "BAD   $n: the app stopped"; BAD=1; }
 }
 run $KIND-real-terms 25
