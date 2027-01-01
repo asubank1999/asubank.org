@@ -11432,5 +11432,17 @@
  "Latest uploads opens at once instead of staying empty": {
   "ar": "صفحة أحدث الملفات تفتح مباشرة بدل ما تبقى فارغة",
   "es": "Últimos archivos se abre al instante en vez de quedarse vacío"
+ },
+ "Sex (optional)": {
+  "ar": "الجنس (اختياري)",
+  "es": "Sexo (opcional)"
+ },
+ "Optional. Hidden from others unless you choose to show it.": {
+  "ar": "اختياري. مخفي عن الآخرين إلا إذا اخترت إظهاره.",
+  "es": "Opcional. Oculto para los demás a menos que elijas mostrarlo."
+ },
+ "This file isn't in this version of the app.": {
+  "ar": "هذا الملف غير متوفر في هذه النسخة من التطبيق.",
+  "es": "Este archivo no está en esta versión de la app."
  }
 }

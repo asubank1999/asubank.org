@@ -247,7 +247,7 @@ fun SignInDialog(onClose: () -> Unit) {
     fun submit() {
         error = null
         if (mode == 1 && password != confirm) { error = "The passwords don't match."; return }
-        if (mode == 1 && gender.isEmpty()) { error = tr("Choose male or female."); return }
+        if (mode == 1 && gender.isEmpty() && !BuildConfig.STORE_BUILD) { error = tr("Choose male or female."); return }
         busy = true
         scope.launch {
             try {
@@ -311,7 +311,7 @@ fun SignInDialog(onClose: () -> Unit) {
                     }
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
                     Button(
-                        onClick = ::submit, enabled = !busy && login.isNotBlank() && password.isNotEmpty() && (mode == 0 || gender.isNotEmpty()),
+                        onClick = ::submit, enabled = !busy && login.isNotBlank() && password.isNotEmpty() && (mode == 0 || gender.isNotEmpty() || BuildConfig.STORE_BUILD),
                         modifier = Modifier.fillMaxWidth().height(50.dp),
                     ) {
                         if (busy) ABDots(Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
@@ -572,7 +572,7 @@ fun AccountScreen() {
                     err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
             },
-            confirmButton = { TextButton(enabled = gender.isNotEmpty(), onClick = { scope.launch { try { Account.updateProfile(name, email, uni, phone, showPhone, bio, major, college, year, interests, gender, showGender); editing = false } catch (e: ApiError) { err = e.message } } }) { Text("Save") } },
+            confirmButton = { TextButton(enabled = gender.isNotEmpty() || BuildConfig.STORE_BUILD, onClick = { scope.launch { try { Account.updateProfile(name, email, uni, phone, showPhone, bio, major, college, year, interests, gender, showGender); editing = false } catch (e: ApiError) { err = e.message } } }) { Text("Save") } },
             dismissButton = { TextButton(onClick = { editing = false }) { Text("Cancel") } },
         )
     }
@@ -633,7 +633,7 @@ fun AccountScreen() {
 @Composable
 fun GenderChoice(gender: String, onChange: (String) -> Unit, show: Boolean, onShow: (Boolean) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Sex", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        Text(if (BuildConfig.STORE_BUILD) tr("Sex (optional)") else "Sex", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             listOf("male" to "Male", "female" to "Female").forEachIndexed { i, (k, l) ->
                 SegmentedButton(selected = gender == k, onClick = { onChange(k) }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(l) }

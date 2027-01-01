@@ -41,6 +41,12 @@ struct PageBlock: Codable, Hashable {
     var img: String?
     var alt: String?
     var faq: [PageFAQ]?
+
+    /// App Store builds leave these blocks out of the pages
+    var asksForMoney: Bool {
+        guard let d = try? JSONEncoder().encode(self), let s = String(data: d, encoding: .utf8)?.lowercased() else { return false }
+        return ["paypal", "cliq", "donat", "/apps/download", ".apk"].contains { s.replacingOccurrences(of: "\\/", with: "/").contains($0) }
+    }
 }
 
 struct CalEvent: Codable, Hashable, Identifiable {
@@ -88,8 +94,11 @@ final class SitePages: ObservableObject {
     private func apply(_ data: Data) async -> Bool {
         if data == lastData { return true }
         let parsed = await Task.detached(priority: .userInitiated) { try? JSONDecoder().decode([String: SitePage].self, from: data) }.value
-        guard let parsed else { return false }
+        guard var parsed else { return false }
         lastData = data
+        if AppConfig.isStore {
+            for (k, p) in parsed where p.b.contains(where: \.asksForMoney) { parsed[k]?.b = p.b.filter { !$0.asksForMoney } }
+        }
         pages = parsed
         return true
     }
@@ -124,6 +133,7 @@ enum SiteRouter {
         }
         guard let url = URL(string: u), let scheme = url.scheme?.lowercased() else { return nil }
         let host = url.host?.lowercased() ?? ""
+        if AppConfig.isStore, host.contains("paypal.") || (host == "github.com" && u.contains("/releases")) || u.lowercased().hasSuffix(".apk") || u.lowercased().hasSuffix(".ipa") { return nil }
         if scheme == "http" || scheme == "https" {
             // chats and payments open in their own apps; files open in the in-app viewer
             if host.contains("whatsapp.com") || host == "wa.me" || host.contains("paypal.") || host.contains("t.me") || host.contains("instagram.com") {

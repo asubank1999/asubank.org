@@ -120,11 +120,18 @@ struct SiteLinkButton<Label: View>: View {
     }
 }
 
+extension SiteLink {
+    /// App Store builds leave out the pages in Moderation.paidPaths
+    var hiddenInStore: Bool {
+        if AppConfig.isStore, case .web(let p) = target { return Moderation.paidPaths.contains(p) }
+        return false
+    }
+}
+
 struct SiteLinkRow: View {
     let link: SiteLink
     private var hidden: Bool {
-        if AppConfig.isStore, case .web(let p) = link.target { return Moderation.paidPaths.contains(p) }
-        return false
+        link.hiddenInStore
     }
     var body: some View {
         if !hidden { SiteLinkButton(link: link) {
@@ -207,7 +214,7 @@ struct HomeView: View {
                     if on("quick") {
                         SectionHeader(title: "Quick links", arabic: "روابط سريعة")
                         LazyVGrid(columns: grid, spacing: 12) {
-                            ForEach(Links.quick) { l in
+                            ForEach(Links.quick.filter { !$0.hiddenInStore }) { l in
                                 SiteLinkButton(link: l) { Card(emoji: l.emoji, title: l.title, subtitle: compact ? nil : l.subtitle, badge: l.shownBadge) }
                                     .buttonStyle(PressStyle())
                             }

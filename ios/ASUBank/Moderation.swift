@@ -43,7 +43,7 @@ enum Moderation {
     ]
 
     /// Paid services stay out of store builds until they use the store's own payments
-    static let paidPaths: Set<String> = ["/apps/donate", "/requests/student_ads", "/requests/student_request_portal", "/requests/request", "/requests/student_request_main"]
+    static let paidPaths: Set<String> = ["/apps/download", "/apps/donate", "/requests/student_ads", "/requests/student_request_portal", "/requests/request", "/requests/student_request_main"]
 
     /// Opens the report form over whatever is on screen. A row can't carry its own sheet: long lists would hold hundreds of them.
     @MainActor static func report(_ target: ReportTarget) {

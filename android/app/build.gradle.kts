@@ -12,12 +12,12 @@ val keystore = System.getenv("ANDROID_KEYSTORE_FILE")?.let { File(it) }?.takeIf 
 
 android {
     namespace = "org.unihub.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "org.unihub.app"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = (System.getenv("BUILD_NUMBER") ?: "1").toInt()
         versionName = "1.24.0"
         // STORE_BUILD=true: for Google Play, so no updates from GitHub and no payments outside Play

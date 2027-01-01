@@ -309,12 +309,14 @@ final class AccountStore: ObservableObject {
     }
 
     func register(username: String, password: String, displayName: String, email: String, uniId: String, code: String, gender: String, showGender: Bool) async throws {
-        let reply = try await AccountsAPI.call("register", [
+        var fields: [String: Any] = [
             "username": username.trimmingCharacters(in: .whitespaces), "password": password, "displayName": displayName,
             "email": email.trimmingCharacters(in: .whitespaces), "uniId": uniId.trimmingCharacters(in: .whitespaces),
             "code": code.trimmingCharacters(in: .whitespaces), "platform": "ios", "device": UIDevice.current.identifierForVendor?.uuidString ?? "",
             "gender": gender, "showGender": showGender,
-        ])
+        ]
+        if gender.isEmpty { fields["gender"] = nil }
+        let reply = try await AccountsAPI.call("register", fields)
         adopt(reply)
         await refresh()
         ChatNotifier.shared.signedIn()
@@ -337,9 +339,11 @@ final class AccountStore: ObservableObject {
     }
 
     func updateProfile(displayName: String, email: String, uniId: String, phone: String, showPhone: Bool, bio: String, major: String, college: String, year: String, interests: String, gender: String, showGender: Bool) async throws {
-        adopt(try await call("updateProfile", ["displayName": displayName, "email": email, "uniId": uniId,
+        var fields: [String: Any] = ["displayName": displayName, "email": email, "uniId": uniId,
                                                "phone": phone, "showPhone": showPhone, "bio": bio, "major": major, "college": college, "year": year, "interests": interests,
-                                               "gender": gender, "showGender": showGender]))
+                                               "gender": gender, "showGender": showGender]
+        if gender.isEmpty { fields["gender"] = nil }
+        adopt(try await call("updateProfile", fields))
     }
 
     /// For accounts made before sex was asked at sign-up

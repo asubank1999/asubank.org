@@ -1587,6 +1587,7 @@
 "Opening…" = "Opening…";
 "Operations on Events" = "Operations on Events";
 "Optional" = "Optional";
+"Optional. Hidden from others unless you choose to show it." = "Optional. Hidden from others unless you choose to show it.";
 "Organic Chemistry" = "Organic Chemistry";
 "Organic Chemistry 2" = "Organic Chemistry 2";
 "Organizer" = "Organizer";
@@ -1984,6 +1985,7 @@
 "Set new password" = "Set new password";
 "Settings" = "Settings";
 "Sex" = "Sex";
+"Sex (optional)" = "Sex (optional)";
 "Sexual content" = "Sexual content";
 "Shadow" = "Shadow";
 "Share" = "Share";
@@ -2307,6 +2309,7 @@
 "This can't be undone." = "This can't be undone.";
 "This deletes your account for good. Your messages stay in the chat without your account." = "This deletes your account for good. Your messages stay in the chat without your account.";
 "This file is empty." = "This file is empty.";
+"This file isn't in this version of the app." = "This file isn't in this version of the app.";
 "This file type is not accepted." = "This file type is not accepted.";
 "This file type isn't allowed." = "This file type isn't allowed.";
 "This file was removed from UniHub." = "This file was removed from UniHub.";

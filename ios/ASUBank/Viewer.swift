@@ -11,6 +11,7 @@ final class DriveLinks {
     private(set) var map: [String: [String]] = [:]     // shortcut id -> [target id, "folder"|"file"]
     private(set) var broken: [String: String] = [:]    // url -> reason
     private var deleted = Set<String>()                // Drive ids admins removed
+    private var skipped = Set<String>()                // files the App Store build leaves out (store-skip.json)
     private static let deletedKey = "ab.deletedFiles.v1"
     private let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
     private let lock = NSLock()
@@ -20,6 +21,19 @@ final class DriveLinks {
         if let d = try? Data(contentsOf: dir.appendingPathComponent("drive-map.json")) { map = (try? JSONDecoder().decode([String: [String]].self, from: d)) ?? [:] }
         if let d = try? Data(contentsOf: dir.appendingPathComponent("broken.json")) { broken = (try? JSONDecoder().decode([String: String].self, from: d)) ?? [:] }
         deleted = Set(UserDefaults.standard.stringArray(forKey: Self.deletedKey) ?? [])
+        if AppConfig.isStore {
+            let files = [dir.appendingPathComponent("store-skip.json"), Bundle.main.url(forResource: "store-skip", withExtension: "json")].compactMap { $0 }
+            skipped = files.lazy.compactMap { try? JSONDecoder().decode([String].self, from: Data(contentsOf: $0)) }.first.map(Set.init) ?? []
+        }
+    }
+
+    private func isSkipped(_ u: String) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard !skipped.isEmpty else { return false }
+        guard let id = AB.driveId(u) else { return skipped.contains(String(u.prefix { $0 != "?" })) }
+        if skipped.contains(id) { return true }
+        if let t = map[id]?.first { return skipped.contains(t) }
+        return false
     }
 
     /// Returns true when the list changed
@@ -59,7 +73,20 @@ final class DriveLinks {
             if store(data, isMap: isMap) { changed = true }
             try? data.write(to: dir.appendingPathComponent(name), options: .atomic)
         }
+        if AppConfig.isStore, let url = URL(string: "https://asubank.org/assets/app/store-skip.json"),
+           let (data, resp) = try? await URLSession.shared.data(from: url), (resp as? HTTPURLResponse)?.statusCode == 200,
+           let list = try? JSONDecoder().decode([String].self, from: data) {
+            if setSkipped(Set(list)) { changed = true }
+            try? data.write(to: dir.appendingPathComponent("store-skip.json"), options: .atomic)
+        }
         return changed
+    }
+
+    private func setSkipped(_ s: Set<String>) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard s != skipped else { return false }
+        skipped = s
+        return true
     }
 
     private func store(_ data: Data, isMap: Bool) -> Bool {
@@ -77,6 +104,7 @@ final class DriveLinks {
 
     func isBroken(_ u: String) -> String? {
         if isDeleted(u) { return "This file was removed from UniHub." }
+        if isSkipped(u) { return "This file isn't in this version of the app." }
         lock.lock(); defer { lock.unlock() }
         return broken[u]
     }

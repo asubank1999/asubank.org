@@ -34,6 +34,7 @@ targets:
         ABStoreBuild: $(AB_STORE_BUILD)
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
+        UIDesignRequiresCompatibility: true # built with Xcode 26, the app keeps its own look
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: true
         UISupportedInterfaceOrientations:

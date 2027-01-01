@@ -69,8 +69,10 @@ struct SearchView: View {
                         Section("Still can't find it?") {
                             RouteLink(Route.page("/banks/subjects", "All subjects")) { Label("Browse every subject by college", systemImage: "square.grid.2x2") }
                             Button { app.pendingRoom = "materials"; app.tab = .chat } label: { Label("Ask other students in the chat", systemImage: "bubble.left.and.bubble.right") }
-                            RouteLink(Route.web("Request a material", "/requests/student_request_portal")) {
-                                Label("Request “\(query)”", systemImage: "tray.and.arrow.down")
+                            if !AppConfig.isStore {
+                                RouteLink(Route.web("Request a material", "/requests/student_request_portal")) {
+                                    Label("Request “\(query)”", systemImage: "tray.and.arrow.down")
+                                }
                             }
                         }
                     }

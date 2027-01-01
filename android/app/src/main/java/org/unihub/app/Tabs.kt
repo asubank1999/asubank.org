@@ -337,7 +337,7 @@ fun HomeScreen() {
         }
         if (on("quick")) {
         item { SectionTitle("Quick links", "روابط سريعة") }
-        items(Links.quick.chunked(if (compact) 3 else 2)) { pair ->
+        items(Links.quick.filter { !BuildConfig.STORE_BUILD || it.web !in Moderation.paidPaths }.chunked(if (compact) 3 else 2)) { pair ->
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 pair.forEach { l ->
                     Surface(
@@ -493,8 +493,10 @@ fun MoreScreen() {
                     Divider()
                     ListRow("Latest uploads", icon = Icons.Filled.AutoAwesome) { nav.openPage("/guides/latest", "Latest uploads") }
                     Divider()
-                    ListRow("Request a material", icon = Icons.Filled.MoveToInbox) { nav.openPage("/requests/student_request_portal", "Request a material") }
-                    Divider()
+                    if (!BuildConfig.STORE_BUILD) {
+                        ListRow("Request a material", icon = Icons.Filled.MoveToInbox) { nav.openPage("/requests/student_request_portal", "Request a material") }
+                        Divider()
+                    }
                     ListRow("ASU resources (Useful gate)", icon = Icons.Filled.Apps) { nav.openPage("/guides/links", "ASU resources") }
                 }
             }

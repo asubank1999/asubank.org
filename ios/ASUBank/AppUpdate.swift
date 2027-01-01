@@ -89,9 +89,10 @@ final class AppConfig: ObservableObject {
             break
         }
         if let s = store?.trackViewUrl { storeURL = URL(string: s) }
-        else if let s = remote?.ios?.store, !s.isEmpty { storeURL = URL(string: s) }
+        else if !Self.isStore, let s = remote?.ios?.store, !s.isEmpty { storeURL = URL(string: s) }
 
-        let newest = [store?.version, remote?.ios?.latest].compactMap { $0 }.max { Self.compare($0, $1) < 0 }
+        // App Store builds only hear about versions the App Store already has
+        let newest = [store?.version, Self.isStore ? nil : remote?.ios?.latest].compactMap { $0 }.max { Self.compare($0, $1) < 0 }
         latest = newest
         // Sideloaded builds have no App Store page: send them to the GitHub release instead
         if !Self.isStore, storeURL == nil, let n = newest { storeURL = URL(string: "https://github.com/asubank1999/asubank.org/releases/tag/android-v\(n)") }

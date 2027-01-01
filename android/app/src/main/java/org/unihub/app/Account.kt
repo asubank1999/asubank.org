@@ -342,7 +342,7 @@ object Account {
             "username" to username.trim(), "password" to password, "displayName" to displayName.trim(),
             "email" to email.trim(), "uniId" to uniId.trim(), "code" to code.trim(), "platform" to "android", "device" to device(),
             "gender" to gender, "showGender" to showGender,
-        ))
+        ).filterNot { it.key == "gender" && gender.isEmpty() })
         adopt(reply)
         if ((reply["earlySupporter"] as? JsonPrimitive)?.booleanOrNull == true) earlyThanks.value = true
         refresh()
@@ -361,7 +361,7 @@ object Account {
     suspend fun updateProfile(displayName: String, email: String, uniId: String, phone: String, showPhone: Boolean, bio: String, major: String, college: String, year: String, interests: String, gender: String, showGender: Boolean) =
         adopt(call("updateProfile", mapOf("displayName" to displayName, "email" to email, "uniId" to uniId,
             "phone" to phone, "showPhone" to showPhone, "bio" to bio.take(160), "major" to major.take(60), "college" to college, "year" to year, "interests" to interests.take(160),
-            "gender" to gender, "showGender" to showGender)))
+            "gender" to gender, "showGender" to showGender).filterNot { it.key == "gender" && gender.isEmpty() }))
 
     /** For accounts made before sex was asked at sign-up */
     suspend fun setGender(gender: String, show: Boolean) = adopt(call("updateProfile", mapOf("gender" to gender, "showGender" to show)))

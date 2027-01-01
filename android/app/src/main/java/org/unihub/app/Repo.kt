@@ -104,6 +104,7 @@ object Pages {
     val pages = MutableStateFlow<Map<String, SitePage>>(emptyMap())
     val loaded = MutableStateFlow(false)
     private val ser = MapSerializer(String.serializer(), SitePage.serializer())
+    private val storeBlocked = Regex("(?i)paypal|cliq|donat|/apps/download|\\.apk")
 
     private var raw: String? = null
 
@@ -119,7 +120,8 @@ object Pages {
         return try {
             val parsed = withContext(Dispatchers.Default) { json.decodeFromString(ser, t) }
             raw = t
-            pages.value = parsed
+            // Play builds leave out blocks about donations and APK downloads
+            pages.value = if (!BuildConfig.STORE_BUILD) parsed else parsed.mapValues { (_, p) -> p.copy(b = p.b.filter { b -> !storeBlocked.containsMatchIn(b.toString()) }) }
             true
         } catch (e: Exception) { false }
     }
@@ -130,11 +132,18 @@ object DriveLinks {
     @Volatile private var map: Map<String, List<String>> = emptyMap()
     @Volatile private var dead: Map<String, String> = emptyMap()
     private val mapSer = MapSerializer(String.serializer(), ListSerializer(String.serializer()))
+    /** Files the Play build leaves out (store-skip.json) */
+    @Volatile private var skipped: Set<String> = emptySet()
+    private val skipSer = ListSerializer(String.serializer())
     private val deadSer = MapSerializer(String.serializer(), String.serializer())
 
     fun init() {
         Disk.read("drive-map.json")?.let { runCatching { map = json.decodeFromString(mapSer, it) } }
         Disk.read("broken.json")?.let { runCatching { dead = json.decodeFromString(deadSer, it) } }
+        if (BuildConfig.STORE_BUILD) {
+            val t = Disk.read("store-skip.json") ?: runCatching { Disk.ctx.assets.open("store-skip.json").bufferedReader().use { it.readText() } }.getOrNull()
+            t?.let { runCatching { skipped = json.decodeFromString(skipSer, it).toSet() } }
+        }
     }
 
     /** True when something changed */
@@ -146,12 +155,21 @@ object DriveLinks {
         Net.text("${AB.SITE}/assets/app/broken.json")?.let { t ->
             runCatching { json.decodeFromString(deadSer, t) }.getOrNull()?.let { if (it != dead) { dead = it; changed = true }; Disk.write("broken.json", t) }
         }
+        if (BuildConfig.STORE_BUILD) Net.text("${AB.SITE}/assets/app/store-skip.json")?.let { t ->
+            runCatching { json.decodeFromString(skipSer, t).toSet() }.getOrNull()?.let { if (it != skipped) { skipped = it; changed = true }; Disk.write("store-skip.json", t) }
+        }
         return changed
+    }
+
+    private fun isSkipped(u: String): Boolean {
+        if (skipped.isEmpty()) return false
+        val id = AB.driveId(u) ?: return u.substringBefore("?") in skipped
+        return id in skipped || map[id]?.firstOrNull() in skipped
     }
 
     /** (target id, is folder) */
     fun target(id: String): Pair<String, Boolean>? = map[id]?.let { t -> t.firstOrNull()?.let { it to (t.getOrNull(1) == "folder") } }
-    fun broken(u: String): String? = if (RemovedFiles.has(u)) "This file was removed from UniHub." else dead[u]
+    fun broken(u: String): String? = if (RemovedFiles.has(u)) "This file was removed from UniHub." else if (isSkipped(u)) "This file isn't in this version of the app." else dead[u]
 }
 
 /** Files admins removed: hidden everywhere, because the other indexes keep listing a file for a while */
@@ -288,7 +306,8 @@ object AppConfig {
                 (o["share"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.startsWith("https://") }?.let { shareUrl.value = it }
                 (o["android"] as? JsonObject)?.let { a ->
                     minimum = (a["minimum"] as? JsonPrimitive)?.contentOrNull
-                    configLatest = (a["latest"] as? JsonPrimitive)?.contentOrNull
+                    // Play builds wait until "play" says the version is on Google Play
+                    configLatest = (a[if (BuildConfig.STORE_BUILD) "play" else "latest"] as? JsonPrimitive)?.contentOrNull
                     (a["notes"] as? JsonPrimitive)?.contentOrNull?.let { notes.value = it }
                 }
             }

@@ -263,6 +263,7 @@ object SiteRouter {
         val scheme = uri.scheme?.lowercase() ?: return null
         val host = uri.host?.lowercase() ?: ""
         if (scheme == "http" || scheme == "https") {
+            if (BuildConfig.STORE_BUILD && (host.contains("paypal.") || (host == "github.com" && "/releases" in u) || u.lowercase().endsWith(".apk"))) return null
             // chats and payments open in their own apps; files open in the in-app viewer
             // ASU's own sites (my.asu.edu.jo, edugate...) send an incomplete certificate chain that Android's in-app
             // viewer rejects, and Microsoft 365 needs its sign-in, so they open in the browser or their app

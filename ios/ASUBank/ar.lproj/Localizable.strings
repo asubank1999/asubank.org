@@ -1587,6 +1587,7 @@
 "Opening…" = "جارٍ الفتح…";
 "Operations on Events" = "العمليات على الأحداث";
 "Optional" = "اختياري";
+"Optional. Hidden from others unless you choose to show it." = "اختياري. مخفي عن الآخرين إلا إذا اخترت إظهاره.";
 "Organic Chemistry" = "الكيمياء العضوية";
 "Organic Chemistry 2" = "الكيمياء العضوية 2";
 "Organizer" = "منظم";
@@ -1984,6 +1985,7 @@
 "Set new password" = "تعيين كلمة مرور جديدة";
 "Settings" = "الإعدادات";
 "Sex" = "الجنس";
+"Sex (optional)" = "الجنس (اختياري)";
 "Sexual content" = "محتوى جنسي";
 "Shadow" = "Shadow";
 "Share" = "مشاركة";
@@ -2307,6 +2309,7 @@
 "This can't be undone." = "لا يمكن التراجع عن ذلك.";
 "This deletes your account for good. Your messages stay in the chat without your account." = "سيُحذف حسابك نهائياً. تبقى رسائلك في الدردشة دون حسابك.";
 "This file is empty." = "هذا الملف فارغ.";
+"This file isn't in this version of the app." = "هذا الملف غير متوفر في هذه النسخة من التطبيق.";
 "This file type is not accepted." = "نوع الملف غير مقبول.";
 "This file type isn't allowed." = "نوع الملف غير مسموح.";
 "This file was removed from UniHub." = "أُزيل هذا الملف من UniHub.";

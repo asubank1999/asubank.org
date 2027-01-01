@@ -68,7 +68,7 @@ object Moderation {
     )
 
     /** Paid services stay out of store builds until they use the store's own payments */
-    val paidPaths = setOf("/apps/donate", "/requests/student_ads", "/requests/student_request_portal", "/requests/request", "/requests/student_request_main")
+    val paidPaths = setOf("/apps/download", "/apps/donate", "/requests/student_ads", "/requests/student_request_portal", "/requests/request", "/requests/student_request_main")
 
     suspend fun setBlocked(userId: String, on: Boolean) {
         Account.call("block", mapOf("userId" to userId, "on" to on))

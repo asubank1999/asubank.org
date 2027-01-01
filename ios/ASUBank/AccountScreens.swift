@@ -224,7 +224,7 @@ struct SignInScreen: View {
 
     private var canSubmit: Bool {
         if creating {
-            return username.count >= 3 && password.count >= 6 && password == password2 && !gender.isEmpty && (!needCode || code.count == 6)
+            return username.count >= 3 && password.count >= 6 && password == password2 && (AppConfig.isStore || !gender.isEmpty) && (!needCode || code.count == 6)
         }
         return !login.isEmpty && !password.isEmpty
     }
@@ -264,7 +264,7 @@ struct SignInScreen: View {
                     Section {
                         GenderChoice(gender: $gender)
                         Toggle("Show it on my profile", isOn: $showGender)
-                    } header: { Text("Sex") } footer: { Text("Required. Hidden from others unless you choose to show it.") }
+                    } header: { Text("Sex") } footer: { if AppConfig.isStore { Text("Optional. Hidden from others unless you choose to show it.") } else { Text("Required. Hidden from others unless you choose to show it.") } }
                     Section {
                         TextField("University email (optional)", text: $email).textContentType(.emailAddress).keyboardType(.emailAddress).autocapitalization(.none)
                         TextField("University ID (optional)", text: $uniId).keyboardType(.numberPad)
@@ -624,7 +624,7 @@ struct EditProfileSheet: View {
                             } catch { self.error = error.localizedDescription }
                             busy = false
                         }
-                    }.disabled(busy || gender.isEmpty)
+                    }.disabled(busy || (gender.isEmpty && !AppConfig.isStore))
                 }
             }
             .onAppear {

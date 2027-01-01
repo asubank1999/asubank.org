@@ -222,8 +222,10 @@ fun SearchScreen() {
                             ListRow("Browse every subject by college", icon = Icons.Filled.Search) { nav.openPage("/banks/subjects", "All subjects") }
                             Divider()
                             ListRow("Ask other students in the chat", icon = Icons.Filled.NoteAdd) { ChatNotifier.pendingRoom.value = "materials"; nav.openTab(Routes.CHAT) }
-                            Divider()
-                            ListRow("Request a material", icon = Icons.Filled.CloudUpload) { nav.openPage("/requests/student_request_portal", "Request a material") }
+                            if (!BuildConfig.STORE_BUILD) {
+                                Divider()
+                                ListRow("Request a material", icon = Icons.Filled.CloudUpload) { nav.openPage("/requests/student_request_portal", "Request a material") }
+                            }
                         }
                     }
                 }
