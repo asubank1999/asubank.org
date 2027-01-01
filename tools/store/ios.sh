@@ -17,7 +17,7 @@ run $KIND-real-terms 25
 for L in en ar; do
   ARGS=(); while IFS= read -r l; do ARGS+=("$l"); done < <(python3 ../tools/store/sample.py ios $L)
   while IFS='|' read -r n tab path q look; do
-    X=(); [ -n "$tab" ] && X+=(-startTab "$tab"); [ -n "$path" ] && X+=(-startPath "$path"); [ -n "$q" ] && X+=(-startQuery "$q"); [ -n "$look" ] && X+=(-ab.appearance "$look")
+    [ "$tab" = @ ] && tab=home; X=(); [ -n "$tab" ] && X+=(-startTab "$tab"); [ -n "$path" ] && X+=(-startPath "$path"); [ -n "$q" ] && X+=(-startQuery "$q"); [ -n "$look" ] && X+=(-ab.appearance "$look")
     run "$KIND-$L-$n" 12 "${ARGS[@]}" "${X[@]}"
   done <<< "$SCREENS"
 done

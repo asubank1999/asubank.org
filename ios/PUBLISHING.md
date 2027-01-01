@@ -13,7 +13,7 @@ You do the Apple account steps once; after that, every release is one click.
 ## 2. Create the app in App Store Connect
 
 1. https://appstoreconnect.apple.com → **Apps** → **+** → **New App**.
-2. Platform **iOS**, Name **UniHub** (or "UniHub – Study Materials" if taken), language English, SKU `asubank-ios`.
+2. Platform **iOS**, Name **UniHub: Study Materials** (plain "UniHub" is taken), language English, SKU `unihub-ios`.
 3. Bundle ID: if `org.unihub.app` is not in the list yet, open https://developer.apple.com/account/resources/identifiers → **+** → App IDs → App → Explicit bundle ID `org.unihub.app` → Continue → Register, then come back and pick it.
 4. User access: Full access → **Create**.
 
@@ -49,14 +49,14 @@ Secrets are encrypted; they are never shown in logs, even though the repository 
 In App Store Connect → your app → **App Store** tab:
 
 - **Screenshots**: 6.9" iPhone (1320×2868) and 13" iPad (2064×2752) at least. Take them from TestFlight on a phone/iPad, or ask Claude to make them.
-- **Description, keywords, support URL** (`https://asubank.org/guides/contact`), **privacy policy URL** (e.g. `https://asubank.org/legal/uni_tos`).
-- **App Privacy**: "Data not collected" for tracking; uploads are "User Content – not linked to identity, used for app functionality".
-- **Age rating** questionnaire (no objectionable content → 4+). Category **Education**.
+- **Support URL** `https://asubank.org/guides/contact`, **privacy policy URL** `https://asubank.org/legal/privacy`.
+- **App Privacy**: no tracking. Declare what `ASUBank/PrivacyInfo.xcprivacy` lists, for app functionality (product interaction also for analytics). Everything except search history is linked to the person.
+- **Age rating**: say yes to user-generated content, messaging and social media features. Category **Education**.
 - **Build**: pick the TestFlight build → **Add for Review** → **Submit**.
 
 Review usually takes 1–3 days. Tips that avoid rejection:
 - The app is native (tabs, search, saved files, uploads with scanner), not a website wrapper — mention that in the review notes.
-- Say in **Review notes**: "Study materials are shared by students; uploads go to a moderated Google Drive folder. No login required."
+- Give App Review a demo account (not an admin one) for chat and posts, and say in **Review notes** that search and study tools work without an account, and how reporting, blocking and account deletion work.
 - Make sure you have the right to distribute the materials linked in the app (Apple can reject for copyright complaints).
 
 ## Updating the app later

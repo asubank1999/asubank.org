@@ -7,6 +7,7 @@ mkdir -p shots
 A() { adb "$@" < /dev/null; }
 A install -r app-debug.apk || exit 1
 A shell pm grant $P android.permission.POST_NOTIFICATIONS
+A shell appops set $P SCHEDULE_EXACT_ALARM allow
 A shell settings put global sysui_demo_allowed 1
 A shell am broadcast -a com.android.systemui.demo -e command enter
 A shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
@@ -22,6 +23,7 @@ for L in en ar; do
   while IFS='|' read -r n tab path q look; do
     A shell am force-stop $P
     X=(--ez acceptTerms true --ez noSplash true)
+    [ "$tab" = @ ] && { tab=lectures; path=; }
     [ -n "$tab" ] && X+=(--es startTab "$tab"); [ -n "$path" ] && X+=(--es startPath "$path")
     [ -n "$q" ] && X+=(--es startQuery "$q"); [ -n "$look" ] && X+=(--ei appearance "$look")
     A shell am start -n $P/.MainActivity "${X[@]}"
@@ -41,7 +43,7 @@ for q in donate download photoshoot; do
   open --es startPath $p; ui; adb exec-out screencap -p > "shots/$KIND-real-$q.png" < /dev/null
   grep -qiE "paypal|cliq|\.apk|github" u.xml && bad "$p shows payment or download links" || ok "$p is clean"
 done
-open --es startTab search --es startQuery "Cryptography and Network Security"; ui; adb exec-out screencap -p > "shots/$KIND-real-skip.png" < /dev/null
+open --es startTab search --es startQuery "'Cryptography and Network Security'"; ui; adb exec-out screencap -p > "shots/$KIND-real-skip.png" < /dev/null
 grep -q "6th Edition" u.xml && bad "a left-out book is listed" || ok "left-out books are hidden"
 open --es startTab more; for i in 1 2 3 4 5 6 7 8; do ui; grep -qiE "paypal|cliq|Request a material" u.xml && { bad "More shows a hidden row"; break; }; A shell input swipe 400 1100 400 400 300; sleep 1; done
 adb exec-out screencap -p > "shots/$KIND-real-more.png" < /dev/null

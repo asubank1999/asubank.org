@@ -2375,6 +2375,7 @@
 "Try again" = "حاول مرة أخرى";
 "Try another name." = "جرّب اسماً آخر.";
 "Try another word." = "جرّب كلمة أخرى.";
+"Try fewer words, another spelling, or Arabic/English." = "جرّب كلمات أقل أو كتابة أخرى أو العربية/الإنجليزية.";
 "Try fewer words, another spelling, or Arabic/English. You can also request this material." = "جرّب كلمات أقل أو كتابة أخرى أو العربية/الإنجليزية، ويمكنك أيضًا طلب هذه المادة.";
 "Try fewer words, or ask for this material." = "جرّب كلمات أقل، أو اطلب هذه المادة.";
 "Try it now" = "جرّبه الآن";
@@ -2408,7 +2409,7 @@
 "Unblock" = "إلغاء الحظر";
 "Under the passing limit (60)" = "أقل من حد النجاح (60)";
 "Understanding Hall Numbers" = "فهم أرقام القاعات";
-"UniHub" = "مركز مكتبة ASU الإلكترونية";
+"UniHub" = "UniHub";
 "UniHub can't use the camera." = "لا يستطيع UniHub استخدام الكاميرا.";
 "UniHub can't use the microphone. You can allow it in Settings." = "UniHub can't use the microphone. You can allow it in Settings.";
 "UniHub checks for new activity while it's open, and in the background when iOS allows it." = "يتحقق UniHub من النشاط الجديد أثناء فتحه، وفي الخلفية عندما يسمح iOS بذلك.";
@@ -2418,12 +2419,13 @@
 "UniHub is for university students and isn’t meant for children under 13." = "UniHub مخصص لطلاب الجامعة وليس للأطفال دون 13 عامًا.";
 "UniHub is free and run by a volunteer student. Donations keep it online and growing." = "UniHub مجاني ويديره طالب متطوع. التبرعات تُبقيه متاحًا وتساعده على النمو.";
 "UniHub is free and student-run. Donations help keep it running." = "UniHub مشروع طلابي مجاني. التبرعات تساعد في استمراره.";
+"UniHub is free for students and run by a student." = "UniHub مجاني للطلاب ويديره طالب.";
 "UniHub is free for students and run by a student. Ads on the website, sponsors and donations support it." = "UniHub مجاني للطلاب ويديره طالب. تدعمه الإعلانات على الموقع والرعاة والتبرعات.";
 "UniHub news" = "أخبار UniHub";
 "UniHub news and fun facts in the Feed" = "أخبار UniHub ومعلومات ممتعة في الأخبار";
 "UniHub now asks every account for its sex. Choose yours to keep going." = "يطلب UniHub الآن من كل حساب تحديد الجنس. اختر لتكمل.";
 "UniHub team" = "فريق UniHub";
-"UniHub · Student Community Groups" = "مركز مكتبة ASU · مجموعات مجتمع الطلاب";
+"UniHub · Student Community Groups" = "UniHub · مجموعات مجتمع الطلاب";
 "UniHub مشروع طلابي مجاني، وليس تابعاً لجامعة العلوم التطبيقية الخاصة ولا صادراً عنها. أنشأه زميل جامعي يدرس اللغة الإنجليزية وآدابها، بهدف مساعدة جميع طلاب الجامعة في البحث عن احتياجاتهم والوصول إليها بسهولة." = "UniHub مشروع طلابي مجاني، وليس تابعاً لجامعة العلوم التطبيقية الخاصة ولا صادراً عنها. أنشأه زميل جامعي يدرس اللغة الإنجليزية وآدابها، بهدف مساعدة جميع طلاب الجامعة في البحث عن احتياجاتهم والوصول إليها بسهولة.";
 "University Halls & Faculties" = "قاعات الجامعة والكليات";
 "University Halls Guide" = "دليل قاعات الجامعة";

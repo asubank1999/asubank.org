@@ -203,6 +203,8 @@ struct SitePageView: View {
             ThemeScreen()
         } else if path == "/app/planner" {
             PlannerScreen()
+        } else if path == "/app/lectures" {
+            LecturesScreen()
         } else if path == "/app/focus" {
             FocusTimerScreen()
         } else if path == "/app/absences" || path == "/guides/absences" {
@@ -468,7 +470,7 @@ struct SubjectsDirectory: View {
                                 Text(s.e ?? "📁").font(.title3).frame(width: 30)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(s.t)
-                                    Text([AppLanguage.code == "ar" ? nil : s.ar, s.n.map { String(format: L("%d items"), $0) }].compactMap { $0 }.joined(separator: " · "))
+                                    Text([AppLanguage.code == "ar" ? nil : s.ar.map { "\u{200E}\u{2068}\($0)\u{2069}" }, s.n.map { String(format: L("%d items"), $0) }].compactMap { $0 }.joined(separator: " · "))
                                         .font(.footnote).foregroundStyle(.secondary)
                                 }
                             }

@@ -484,7 +484,7 @@ fun SubjectsDirectory() {
                     Group(header = cat) {
                         list.forEachIndexed { i, s ->
                             if (i > 0) Divider()
-                            ListRow(s.t, listOfNotNull(s.ar.takeIf { Lang.code != "ar" }, s.n?.let { trf("%d materials", it) }).joinToString(" · "), emoji = s.e ?: "📚") { nav.openPage(s.p, s.t) }
+                            ListRow(s.t, listOfNotNull(s.ar?.takeIf { Lang.code != "ar" }?.let { "\u200E\u2068$it\u2069" }, s.n?.let { trf("%d materials", it) }).joinToString(" · "), emoji = s.e ?: "📚") { nav.openPage(s.p, s.t) }
                         }
                     }
                 }

@@ -497,7 +497,7 @@ fun WelcomeTerms(onAccept: (() -> Unit)? = null, onClose: (() -> Unit)? = null) 
                         Term(Icons.Filled.Favorite, "No guarantees", "Materials come from students and may contain mistakes. UniHub is offered as it is. Check your official course sources.")
                     }
                     Group(header = "About this app") {
-                        Term(Icons.Filled.Favorite, "A free, student-run project", "UniHub is free for students and run by a student. Ads on the website, sponsors and donations support it.")
+                        Term(Icons.Filled.Favorite, "A free, student-run project", if (BuildConfig.STORE_BUILD) "UniHub is free for students and run by a student." else "UniHub is free for students and run by a student. Ads on the website, sponsors and donations support it.")
                         Divider()
                         Term(Icons.Filled.AccountBalance, "Not from the university", "This app is not made by, owned by, or affiliated with Applied Science Private University (ASPU).")
                         Divider()

@@ -64,7 +64,7 @@ struct SearchView: View {
                     }
                     if source != "pages" { driveSection }
                     if l.isEmpty && driveShown.isEmpty && driveState != .loading && driveState != .failed {
-                        EmptyState(symbol: "magnifyingglass", title: "No results", text: "Try fewer words, another spelling, or Arabic/English. You can also request this material.")
+                        EmptyState(symbol: "magnifyingglass", title: "No results", text: AppConfig.isStore ? "Try fewer words, another spelling, or Arabic/English." : "Try fewer words, another spelling, or Arabic/English. You can also request this material.")
                             .listRowBackground(Color.clear)
                         Section("Still can't find it?") {
                             RouteLink(Route.page("/banks/subjects", "All subjects")) { Label("Browse every subject by college", systemImage: "square.grid.2x2") }

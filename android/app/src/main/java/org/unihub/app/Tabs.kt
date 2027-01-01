@@ -284,7 +284,7 @@ fun HomeScreen() {
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                     Text(
-                        "Summaries, past papers and test banks for ASU students." + if (items.isNotEmpty()) " " + trf("%d materials in %d subjects.", items.size, subjects.size) else "",
+                        tr("Summaries, past papers and test banks for ASU students.") + if (items.isNotEmpty()) " " + trf("%d materials in %d subjects.", items.size, subjects.size) else "",
                         color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodySmall,
                     )
                     androidx.compose.foundation.text.BasicTextField(

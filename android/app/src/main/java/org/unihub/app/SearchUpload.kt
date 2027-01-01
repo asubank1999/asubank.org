@@ -217,7 +217,7 @@ fun SearchScreen() {
                 }
                 if (localShown.isEmpty() && driveState == 2 && driveShown.isEmpty()) item {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        EmptyState(Icons.Filled.SearchOff, "Nothing found", "Try fewer words, or ask for this material.")
+                        EmptyState(Icons.Filled.SearchOff, "Nothing found", if (BuildConfig.STORE_BUILD) "Try fewer words, another spelling, or Arabic/English." else "Try fewer words, or ask for this material.")
                         Group(header = "Still can't find it?") {
                             ListRow("Browse every subject by college", icon = Icons.Filled.Search) { nav.openPage("/banks/subjects", "All subjects") }
                             Divider()

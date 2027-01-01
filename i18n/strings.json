@@ -9838,7 +9838,7 @@
   "ar": "فهم أرقام القاعات"
  },
  "UniHub": {
-  "ar": "مركز مكتبة ASU الإلكترونية",
+  "ar": "UniHub",
   "de": "UniHub",
   "es": "UniHub",
   "fr": "UniHub",
@@ -9926,7 +9926,7 @@
   "tr": "UniHub ekibi"
  },
  "UniHub · Student Community Groups": {
-  "ar": "مركز مكتبة ASU · مجموعات مجتمع الطلاب",
+  "ar": "UniHub · مجموعات مجتمع الطلاب",
   "de": "UniHub · Studentengemeinschaftsgruppen",
   "es": "UniHub · Grupos comunitarios de estudiantes",
   "fr": "UniHub · Groupes communautaires étudiants",
@@ -11444,5 +11444,13 @@
  "This file isn't in this version of the app.": {
   "ar": "هذا الملف غير متوفر في هذه النسخة من التطبيق.",
   "es": "Este archivo no está en esta versión de la app."
+ },
+ "UniHub is free for students and run by a student.": {
+  "ar": "UniHub مجاني للطلاب ويديره طالب.",
+  "es": "UniHub es gratis para los estudiantes y lo lleva un estudiante."
+ },
+ "Try fewer words, another spelling, or Arabic/English.": {
+  "ar": "جرّب كلمات أقل أو كتابة أخرى أو العربية/الإنجليزية.",
+  "es": "Prueba con menos palabras, otra ortografía, o árabe/inglés."
  }
 }

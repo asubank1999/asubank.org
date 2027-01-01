@@ -179,7 +179,7 @@ struct WelcomeTermsView: View {
                     term("exclamationmark.shield.fill", "No guarantees", "Materials come from students and may contain mistakes. UniHub is offered as it is. Check your official course sources.")
                 }
                 Section("About this app") {
-                    term("heart.fill", "A free, student-run project", "UniHub is free for students and run by a student. Ads on the website, sponsors and donations support it.")
+                    term("heart.fill", "A free, student-run project", AppConfig.isStore ? "UniHub is free for students and run by a student." : "UniHub is free for students and run by a student. Ads on the website, sponsors and donations support it.")
                     term("building.columns", "Not from the university", "This app is not made by, owned by, or affiliated with Applied Science Private University (ASPU).")
                     term("person.fill", "Made by a fellow student", "It's built by a college friend who studies English Language and Literature and wants to help all ASPU students search and find what they need.")
                     term("checkmark.shield", "Use materials responsibly", "Files are shared by students. Check them against your official course resources.")

@@ -3,7 +3,7 @@
 SCREENS="home|home||| 
 search|search||calculus|
 subjects|home|/banks/subjects||
-lectures|lectures|||
+lectures|@|/app/lectures||
 planner|home|/app/planner||
 cards|home|/app/flashcards||
 stats|home|/app/stats||
